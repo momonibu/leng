@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>乐耕有道农场 - 首页</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "background": "#f9faf3",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-container": "#474c43",
+                    "on-tertiary": "#ffffff",
+                    "on-surface-variant": "#42493f",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface-tint": "#3f6839",
+                    "error": "#ba1a1a",
+                    "outline": "#72796e",
+                    "on-secondary-container": "#7a532a",
+                    "inverse-on-surface": "#f0f1ea",
+                    "on-surface": "#1a1c18",
+                    "surface-variant": "#e2e3dc",
+                    "surface-container-low": "#f3f4ed",
+                    "primary-fixed": "#c0efb3",
+                    "surface": "#f9faf3",
+                    "primary": "#3f6839",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-fixed": "#181d16",
+                    "tertiary-container": "#b8bcb1",
+                    "primary-container": "#99c78e",
+                    "on-background": "#1a1c18",
+                    "on-secondary-fixed": "#2c1600",
+                    "on-primary-container": "#2b5427",
+                    "secondary-fixed-dim": "#f0bd8b",
+                    "on-secondary-fixed-variant": "#623f18",
+                    "outline-variant": "#c2c9bc",
+                    "inverse-surface": "#2f312d",
+                    "on-error": "#ffffff",
+                    "surface-bright": "#f9faf3",
+                    "primary-fixed-dim": "#a4d399",
+                    "inverse-primary": "#a4d399",
+                    "on-tertiary-fixed-variant": "#434840",
+                    "surface-container": "#edeee7",
+                    "tertiary-fixed": "#e0e4d8",
+                    "secondary-fixed": "#ffdcbd",
+                    "on-primary-fixed": "#002202",
+                    "on-primary-fixed-variant": "#275023",
+                    "surface-container-highest": "#e2e3dc",
+                    "secondary": "#7d562d",
+                    "surface-container-high": "#e8e9e2",
+                    "on-primary": "#ffffff",
+                    "secondary-container": "#ffca98",
+                    "surface-dim": "#d9dbd4",
+                    "tertiary": "#5b6057",
+                    "tertiary-fixed-dim": "#c4c8bd"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-page": "20px",
+                    "stack-lg": "24px",
+                    "padding-internal": "16px",
+                    "base": "8px",
+                    "stack-sm": "4px",
+                    "stack-md": "12px",
+                    "gutter-card": "16px"
+            },
+            "fontFamily": {
+                    "headline-sm": ["Plus Jakarta Sans"],
+                    "label-caps": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "body-md": ["Plus Jakarta Sans"],
+                    "body-lg": ["Plus Jakarta Sans"],
+                    "display-lg": ["Plus Jakarta Sans"]
+            },
+            "fontSize": {
+                    "headline-sm": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "headline-md": ["22px", {"lineHeight": "28px", "fontWeight": "700"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "display-lg": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.5px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hero-shadow {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md antialiased">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-background/90 dark:bg-background/90 backdrop-blur-md">
+<div class="flex justify-between items-center h-14 px-margin-page w-full">
+<button class="active:scale-[0.96] transition-transform duration-100 text-on-surface">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed-dim">乐耕有道农场</h1>
+<button class="active:scale-[0.96] transition-transform duration-100 text-on-surface">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</div>
+</header>
+<main class="pb-32">
+<!-- Section 1: Hero Banner -->
+<section class="relative h-[795px] w-full flex flex-col items-center justify-center overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A serene, wide-angle landscape of a modern organic farm at sunrise. The scene features lush green rolling hills, a small wooden cabin in the distance, and soft morning mist. The lighting is low-saturation, high-key, and airy, emphasizing a fresh and premium digital agricultural aesthetic. The color palette is dominated by soft sage greens, pale yellows, and crisp whites, creating a calm and trustworthy mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmcrOR-M4FvcRbeeDgDxBWnml95A-flSTyDLRfNuxhbzz7rri1A_6Zejx1LTUjZxOd14rLGWFY7ggLGNUgv6Kbr8J9TVpG9bLZpDoKw08VgL4Z86bUDQFwB1kNTvfNlIGuPi4Bngx5W23VUDC5HhfmOO-nVHMqkmUq_1alE-vDEm47GM5MESjfW_n0BwCgD-OdfjEjq7Hg-AklaD-BjqeiM24vXKjqoAzdeo8rqwRzkWytAOPjMRtarUNmpt530VDfR9fhrz2nzZ0r"/>
+<div class="absolute inset-0 bg-gradient-to-b from-background/20 via-transparent to-background/60"></div>
+</div>
+<div class="relative z-10 text-center px-margin-page">
+<h2 class="font-display-lg text-display-lg text-primary hero-shadow mb-stack-sm">乐耕有道农场</h2>
+<p class="font-headline-sm text-headline-sm text-on-surface-variant mb-stack-sm">一份耕耘一份收获</p>
+<p class="font-body-lg text-body-lg text-on-surface-variant/80">收获真实快递送货到家</p>
+</div>
+<button class="absolute bottom-16 right-margin-page bg-primary-container text-on-primary-container font-headline-sm px-8 py-3 rounded-full shadow-lg active:scale-95 transition-transform flex items-center gap-2">
+<span>立即进入农场</span>
+<span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce opacity-40">
+<span class="material-symbols-outlined text-[32px] text-outline" data-icon="keyboard_double_arrow_down">keyboard_double_arrow_down</span>
+</div>
+</section>
+<!-- Section 2: Gameplay Introduction (Bento Style) -->
+<section class="mt-stack-lg px-margin-page">
+<div class="bg-surface-container-lowest p-padding-internal rounded-xl shadow-[0_4px_20px_0_rgba(0,0,0,0.04)]">
+<div class="flex justify-between items-end mb-stack-lg">
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">简单三步</h3>
+<p class="text-on-surface-variant text-body-md">轻松享受纯天然美味</p>
+</div>
+<button class="text-primary font-label-caps text-label-caps active:scale-95 transition-transform flex items-center">
+                        立即进入 <span class="material-symbols-outlined text-[16px] ml-1" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<div class="grid grid-cols-3 gap-base text-center">
+<div class="flex flex-col items-center">
+<div class="w-16 h-16 bg-primary-fixed/30 rounded-full flex items-center justify-center mb-stack-sm">
+<span class="material-symbols-outlined text-primary text-[32px]" data-icon="nature_people">nature_people</span>
+</div>
+<p class="font-label-caps text-on-surface">在线种植</p>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-16 h-16 bg-secondary-fixed/30 rounded-full flex items-center justify-center mb-stack-sm">
+<span class="material-symbols-outlined text-secondary text-[32px]" data-icon="timer">timer</span>
+</div>
+<p class="font-label-caps text-on-surface">精心培育</p>
+</div>
+<div class="flex flex-col items-center">
+<div class="w-16 h-16 bg-primary-container/30 rounded-full flex items-center justify-center mb-stack-sm">
+<span class="material-symbols-outlined text-on-primary-container text-[32px]" data-icon="local_shipping">local_shipping</span>
+</div>
+<p class="font-label-caps text-on-surface">快递到家</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Flash Sale / Hot Exchange (Grid) -->
+<section class="mt-stack-lg px-margin-page">
+<div class="flex items-center justify-between mb-stack-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<h3 class="font-headline-md text-headline-md text-on-surface">限时兑换</h3>
+</div>
+<div class="bg-error-container text-on-error-container px-2 py-1 rounded text-label-caps flex items-center gap-1">
+<span>12:00:00</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-gutter-card">
+<!-- Product Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_4px_20px_0_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform">
+<div class="aspect-square w-full bg-surface-container-low relative">
+<img class="w-full h-full object-cover" data-alt="A studio shot of a rustic wooden crate filled with vibrant, fresh organic carrots and leafy greens. The lighting is soft and directional, highlighting the natural textures and earthy tones. The background is a clean, minimalist off-white, maintaining the high-end agricultural digital brand style. The image feels fresh, healthy, and premium." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJepNQyNTJHpGKeUeH4mEAfF1smWJKdAdKAyAwQdaddxb93BkyycMNThglsCnkEMzh4cd5h4hycGGNKpjv5D9sjOu0i4Oe9R3yU_hcwUimObXuylQBNKmH0iF6m0P7jBiwZ1KOMUw2SDkGJLaqXc_m2piZPXhznHPFw9JwiAKzj6Sc4lnWmTtLcPU42v1CUMk_HoNLLuEtI0Y6smELRPOgw6FpM8VeI-EZ1eB70OKphND5rerPOhJS-dmDv6ggVDLaeeeccT8VcRMG"/>
+<div class="absolute top-2 left-2 bg-primary/80 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur-sm">精选有机</div>
+</div>
+<div class="p-stack-md">
+<h4 class="font-headline-sm text-on-surface truncate">高山有机胡萝卜</h4>
+<div class="mt-stack-sm flex items-center text-primary">
+<span class="material-symbols-outlined text-[16px] mr-0.5" data-icon="vibration">vibration</span>
+<span class="font-bold text-headline-sm">1200</span>
+<span class="text-label-caps ml-1">积分</span>
+</div>
+<p class="text-on-surface-variant text-[10px] mt-1 line-through">需种植30天</p>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-[0_4px_20px_0_rgba(0,0,0,0.04)] active:scale-[0.98] transition-transform">
+<div class="aspect-square w-full bg-surface-container-low relative">
+<img class="w-full h-full object-cover" data-alt="A group of fresh, white organic eggs nestled in a minimalist straw basket. The lighting is warm and gentle, creating a sense of home-grown quality and purity. The overall aesthetic is clean and modern-corporate agriculture, using a palette of soft whites, straw beiges, and subtle earth tones. The focus is sharp on the smooth texture of the eggs." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCar0Rf5jsyn3_AFrVcfZ-bbktHPN45rXnzLSeKZfjrEY_jkv1n-1cgTOkbTBl3Yg7WFoxT3tSgRDGUpAzd9-Fup0sAteD16smtekFS2WruOAWQkH1ZdeDMmBQhaQexjAK5BpD2g8a0nwV3eY2mLs9u8xS-oRBLjxq7YS_WHITQUwf933PZeVwjgm-IBSviJetA5tv3FxHa570iBB4gl5t16pKAB2vCTIwSqAqKs8WT8d9yrPZ_3j5uL7JRH0ALYSw7UH9Q89fpSpWa"/>
+<div class="absolute top-2 left-2 bg-secondary/80 text-white text-[10px] px-2 py-0.5 rounded-full backdrop-blur-sm">每日鲜供</div>
+</div>
+<div class="p-stack-md">
+<h4 class="font-headline-sm text-on-surface truncate">土家散养鲜鸡蛋</h4>
+<div class="mt-stack-sm flex items-center text-primary">
+<span class="material-symbols-outlined text-[16px] mr-0.5" data-icon="vibration">vibration</span>
+<span class="font-bold text-headline-sm">2800</span>
+<span class="text-label-caps ml-1">积分</span>
+</div>
+<p class="text-on-surface-variant text-[10px] mt-1 line-through">需投喂45天</p>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="mt-stack-lg px-margin-page">
+<div class="relative rounded-2xl h-32 overflow-hidden flex items-center p-padding-internal shadow-lg active:scale-[0.98] transition-transform">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A beautiful isometric illustration of a stylized digital farm plot. The scene includes low-poly 3D models of small sprouting plants, a watering can, and a gentle sun icon above. The color palette is high-end digital pastel: soft grass green, sky blue, and warm yellow. The lighting is diffused and flat, consistent with a clean corporate UI style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIl6VVWchVNXrXNhk6lYIXiz-lIwYx88tuWggF0dxSMDW1cTKBePVeHdthiGDi840e5Svo9olKWHzXOhPNEG2Fvtw8kNMUcAHZnTee-n5b2JVBRIajI7UzBdMdOIb71TJVC9X_2q2ceJVcm1TIQmM7ph6pgvY2y-nUR3Z88SIxgoWp5LWM-uEvjhs6p2iD7jbYNI35uEXjbJQvC1h62V7-RG-QZf8ZGsvvr59eG2VDdlherycaMoL_3vKZz6HRhK9t6hs-AFRyqCru"/>
+<div class="absolute inset-0 bg-primary/20 backdrop-blur-[2px]"></div>
+<div class="relative z-10">
+<h3 class="text-white font-headline-md">开启您的庄园生活</h3>
+<p class="text-white/90 text-body-md mb-stack-sm">领养土地，即刻开始耕种</p>
+<button class="bg-surface-container-lowest text-primary px-4 py-1.5 rounded-full text-label-caps font-bold">立即参与</button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe shadow-[0_-4px_20px_0_rgba(0,0,0,0.04)] bg-surface dark:bg-inverse-surface">
+<div class="flex justify-around items-center h-16 w-full px-margin-page">
+<!-- Active Tab: 首页 -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim font-bold transition-all duration-100 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-caps text-label-caps mt-1">首页</span>
+</a>
+<!-- Tab: 农场 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant transition-all duration-100 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="agriculture">agriculture</span>
+<span class="font-label-caps text-label-caps mt-1">农场</span>
+</a>
+<!-- Tab: 资产 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant transition-all duration-100 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-label-caps text-label-caps mt-1">资产</span>
+</a>
+<!-- Tab: 任务 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant transition-all duration-100 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="font-label-caps text-label-caps mt-1">任务</span>
+</a>
+<!-- Tab: 我的 -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant transition-all duration-100 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-caps text-label-caps mt-1">我的</span>
+</a>
+</div>
+</nav>
+</body></html>

@@ -1,0 +1,97 @@
+$uni-color-surface: #f9faf3;
+$uni-color-surface-dim: #d9dbd4;
+$uni-color-surface-bright: #f9faf3;
+$uni-color-surface-container-lowest: #ffffff;
+$uni-color-surface-container-low: #f3f4ed;
+$uni-color-surface-container: #edeee7;
+$uni-color-surface-container-high: #e8e9e2;
+$uni-color-surface-container-highest: #e2e3dc;
+$uni-color-on-surface: #1a1c18;
+$uni-color-on-surface-variant: #42493f;
+$uni-color-inverse-surface: #2f312d;
+$uni-color-inverse-on-surface: #f0f1ea;
+$uni-color-outline: #72796e;
+$uni-color-outline-variant: #c2c9bc;
+$uni-color-surface-tint: #3f6839;
+
+$uni-color-primary: #3f6839;
+$uni-color-on-primary: #ffffff;
+$uni-color-primary-container: #99c78e;
+$uni-color-on-primary-container: #2b5427;
+$uni-color-inverse-primary: #a4d399;
+$uni-color-primary-fixed: #c0efb3;
+$uni-color-primary-fixed-dim: #a4d399;
+$uni-color-on-primary-fixed: #002202;
+$uni-color-on-primary-fixed-variant: #275023;
+
+$uni-color-secondary: #7d562d;
+$uni-color-on-secondary: #ffffff;
+$uni-color-secondary-container: #ffca98;
+$uni-color-on-secondary-container: #7a532a;
+$uni-color-secondary-fixed: #ffdcbd;
+$uni-color-secondary-fixed-dim: #f0bd8b;
+$uni-color-on-secondary-fixed: #2c1600;
+$uni-color-on-secondary-fixed-variant: #623f18;
+
+$uni-color-tertiary: #5b6057;
+$uni-color-on-tertiary: #ffffff;
+$uni-color-tertiary-container: #b8bcb1;
+$uni-color-on-tertiary-container: #474c43;
+$uni-color-tertiary-fixed: #e0e4d8;
+$uni-color-tertiary-fixed-dim: #c4c8bd;
+$uni-color-on-tertiary-fixed: #181d16;
+$uni-color-on-tertiary-fixed-variant: #434840;
+
+$uni-color-error: #ba1a1a;
+$uni-color-on-error: #ffffff;
+$uni-color-error-container: #ffdad6;
+$uni-color-on-error-container: #93000a;
+
+$uni-color-background: #f9faf3;
+$uni-color-on-background: #1a1c18;
+$uni-color-surface-variant: #e2e3dc;
+
+$uni-font-family-base: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+$uni-font-size-display-lg: 30px;
+$uni-font-size-headline-md: 22px;
+$uni-font-size-headline-sm: 18px;
+$uni-font-size-body-lg: 16px;
+$uni-font-size-body-md: 14px;
+$uni-font-size-label-caps: 12px;
+
+$uni-font-weight-light: 400;
+$uni-font-weight-medium: 600;
+$uni-font-weight-bold: 700;
+
+$uni-line-height-display-lg: 38px;
+$uni-line-height-headline-md: 28px;
+$uni-line-height-headline-sm: 24px;
+$uni-line-height-body-lg: 24px;
+$uni-line-height-body-md: 20px;
+$uni-line-height-label-caps: 16px;
+
+$uni-letter-spacing-display-lg: -0.5px;
+
+$uni-spacing-base: 8px;
+$uni-spacing-margin-page: 20px;
+$uni-spacing-gutter-card: 16px;
+$uni-spacing-padding-internal: 16px;
+$uni-spacing-stack-sm: 4px;
+$uni-spacing-stack-md: 12px;
+$uni-spacing-stack-lg: 24px;
+
+$uni-radius-sm: 4px;
+$uni-radius-base: 8px;
+$uni-radius-md: 12px;
+$uni-radius-lg: 16px;
+$uni-radius-xl: 24px;
+$uni-radius-full: 9999px;
+
+$uni-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
+$uni-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.08);
+
+$uni-transition-fast: 0.1s ease;
+$uni-transition-base: 0.25s ease;
+
+$uni-tab-bar-height: 100rpx;
