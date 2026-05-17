@@ -2635,4 +2635,201 @@ $warning: #ffcf6f;
 .bottom-padding {
   height: 260rpx;
 }
+
+/* 游戏化伪 3D：主农场恢复天空、院落、透视土地，所有元素由 CSS 动画绘制 */
+.farm-page {
+  background: linear-gradient(180deg, #bfefff 0%, #e9f7d8 46%, #9ccd65 100%);
+}
+
+.farm-topbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(249, 250, 243, 0.68) 100%);
+  backdrop-filter: blur(10rpx);
+}
+
+.scene-sky,
+.scene-hills,
+.scene-yard {
+  display: block;
+}
+
+.farm-scene {
+  padding: 0 0 28rpx;
+  min-height: 1200rpx;
+  background: transparent;
+}
+
+.scene-yard {
+  height: 420rpx;
+}
+
+.field-board {
+  margin-top: -46rpx;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0 18rpx 18rpx;
+}
+
+.field-board-head {
+  margin: 0 6rpx 22rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10rpx 26rpx rgba(63, 104, 57, 0.1);
+}
+
+.plot-rows {
+  position: relative;
+  padding: 46rpx 0 34rpx;
+  border-radius: 38rpx;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0 25%, transparent 25% 50%, rgba(255, 255, 255, 0.08) 50% 75%, transparent 75%),
+    linear-gradient(180deg, #78b64d 0%, #5e9e3b 100%);
+  background-size: 52rpx 52rpx, 100% 100%;
+  box-shadow: inset 0 16rpx 0 rgba(255, 255, 255, 0.14), 0 24rpx 38rpx rgba(41, 81, 24, 0.26);
+  transform: perspective(980rpx) rotateX(50deg);
+  transform-origin: center top;
+}
+
+.plot-row {
+  gap: 0;
+  margin-bottom: -4rpx;
+  transform-style: preserve-3d;
+}
+
+.plot-row.row-0 { transform: translateX(-12rpx); }
+.plot-row.row-1 { transform: translateX(8rpx); }
+.plot-row.row-2 { transform: translateX(-8rpx); }
+.plot-row.row-3 { transform: translateX(12rpx); }
+.plot-row.row-4 { transform: translateX(-4rpx); }
+.plot-row.row-5 { transform: translateX(10rpx); }
+
+.plot-cell {
+  width: 156rpx;
+  height: 132rpx;
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+
+.plot-cell:active {
+  transform: translateZ(12rpx) scale(0.98);
+}
+
+.plot-shadow {
+  left: 22rpx;
+  right: 22rpx;
+  bottom: 6rpx;
+  height: 28rpx;
+  background: rgba(33, 60, 17, 0.32);
+}
+
+.plot-base {
+  inset: 10rpx 8rpx 22rpx;
+  border-radius: 20rpx;
+  background:
+    repeating-linear-gradient(90deg, rgba(111, 62, 23, 0.22) 0 7rpx, rgba(255, 225, 169, 0.18) 7rpx 14rpx),
+    linear-gradient(145deg, #d49b58 0%, #b87535 58%, #7d4b22 100%);
+  transform: rotateZ(-45deg) skew(10deg, 10deg);
+  box-shadow:
+    inset 0 10rpx 0 rgba(255, 225, 174, 0.32),
+    inset 0 -18rpx 0 rgba(88, 43, 18, 0.24),
+    12rpx 18rpx 18rpx rgba(68, 51, 24, 0.24);
+}
+
+.plot-base::after {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  right: 10rpx;
+  top: 50%;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 231, 191, 0.22);
+  box-shadow: 0 -22rpx 0 rgba(255, 231, 191, 0.18), 0 22rpx 0 rgba(255, 231, 191, 0.16);
+}
+
+.plot-ridge {
+  display: none;
+}
+
+.plot-content,
+.plot-lock-mask {
+  inset: 2rpx 0 10rpx;
+  background: transparent;
+  transform: rotateX(-50deg) translateY(-34rpx);
+}
+
+.plot-lock-mask {
+  color: #ffffff;
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.28);
+}
+
+.plot-empty-ring {
+  top: 30rpx;
+  border-color: rgba(255, 246, 222, 0.92);
+  animation: emptyPulse 1.7s ease-in-out infinite;
+}
+
+.plot-empty-title {
+  color: #fff9e8;
+  text-shadow: 0 2rpx 5rpx rgba(94, 51, 17, 0.42);
+}
+
+.plot-empty-desc {
+  color: rgba(255, 249, 232, 0.82);
+}
+
+.crop-sprite {
+  font-size: 66rpx;
+  filter: drop-shadow(0 8rpx 5rpx rgba(41, 61, 22, 0.24));
+  transform-origin: center bottom;
+  animation: cropBreathe 1.8s ease-in-out infinite;
+}
+
+.crop-sprite.matured {
+  animation: cropReady 0.9s ease-in-out infinite;
+}
+
+.crop-name,
+.crop-timer {
+  color: #ffffff;
+  text-shadow: 0 2rpx 6rpx rgba(58, 43, 17, 0.55);
+}
+
+.crop-progress-track {
+  bottom: 8rpx;
+  width: 92rpx;
+  height: 10rpx;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.scene-entrances {
+  position: relative;
+  z-index: 4;
+  margin-top: -8rpx;
+}
+
+.entrance-sign {
+  transform: perspective(420rpx) rotateX(18deg);
+  box-shadow: inset 0 8rpx 0 rgba(255, 241, 214, 0.3), 0 14rpx 18rpx rgba(91, 57, 26, 0.22);
+}
+
+.farm-toolbar {
+  z-index: 30;
+}
+
+@keyframes emptyPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes cropBreathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8rpx) scale(1.04); }
+}
+
+@keyframes cropReady {
+  0%, 100% { transform: translateY(0) rotate(-2deg) scale(1.04); }
+  50% { transform: translateY(-12rpx) rotate(2deg) scale(1.12); }
+}
 </style>
