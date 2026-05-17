@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 800" width="750" height="800">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87CEEB"/>
+      <stop offset="35%" stop-color="#B8DFF0"/>
+      <stop offset="65%" stop-color="#C8E6C0"/>
+      <stop offset="100%" stop-color="#A5D6A7"/>
+    </linearGradient>
+    <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF9C4"/>
+      <stop offset="50%" stop-color="#FFE082"/>
+      <stop offset="100%" stop-color="#FFCA28"/>
+    </linearGradient>
+    <linearGradient id="hill1Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#81C784"/>
+      <stop offset="100%" stop-color="#66BB6A"/>
+    </linearGradient>
+    <linearGradient id="hill2Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A5D6A7"/>
+      <stop offset="100%" stop-color="#81C784"/>
+    </linearGradient>
+    <linearGradient id="hill3Grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C8E6C9"/>
+      <stop offset="100%" stop-color="#A5D6A7"/>
+    </linearGradient>
+    <linearGradient id="fieldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#66BB6A"/>
+      <stop offset="50%" stop-color="#4CAF50"/>
+      <stop offset="100%" stop-color="#388E3C"/>
+    </linearGradient>
+    <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D84315"/>
+      <stop offset="100%" stop-color="#BF360C"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF8E1"/>
+      <stop offset="100%" stop-color="#FFE0B2"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(255,249,196,0.6)"/>
+      <stop offset="100%" stop-color="rgba(255,249,196,0)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 天空 -->
+  <rect width="750" height="800" fill="url(#skyGrad)"/>
+
+  <!-- 太阳光晕 -->
+  <circle cx="620" cy="140" r="100" fill="url(#sunGlow)"/>
+  <!-- 太阳 -->
+  <circle cx="620" cy="140" r="50" fill="url(#sunGrad)"/>
+
+  <!-- 白云 1 -->
+  <g opacity="0.8">
+    <circle cx="120" cy="160" r="35" fill="white"/>
+    <circle cx="155" cy="145" r="40" fill="white"/>
+    <circle cx="195" cy="155" r="32" fill="white"/>
+    <circle cx="160" cy="170" r="28" fill="white"/>
+    <ellipse cx="155" cy="160" rx="70" ry="18" fill="white"/>
+  </g>
+
+  <!-- 白云 2 -->
+  <g opacity="0.7">
+    <circle cx="400" cy="120" r="25" fill="white"/>
+    <circle cx="430" cy="105" r="30" fill="white"/>
+    <circle cx="458" cy="115" r="22" fill="white"/>
+    <ellipse cx="430" cy="120" rx="52" ry="14" fill="white"/>
+  </g>
+
+  <!-- 白云 3 -->
+  <g opacity="0.5">
+    <circle cx="520" cy="180" r="20" fill="white"/>
+    <circle cx="545" cy="170" r="24" fill="white"/>
+    <circle cx="560" cy="178" r="18" fill="white"/>
+  </g>
+
+  <!-- 远景山丘 1 -->
+  <ellipse cx="380" cy="520" rx="500" ry="180" fill="url(#hill3Grad)"/>
+
+  <!-- 远景山丘 2 -->
+  <ellipse cx="100" cy="560" rx="350" ry="150" fill="url(#hill2Grad)"/>
+
+  <!-- 远景山丘 3 -->
+  <ellipse cx="650" cy="580" rx="300" ry="140" fill="url(#hill1Grad)"/>
+
+  <!-- 远景树木 - 左 -->
+  <g>
+    <rect x="140" y="440" width="8" height="60" rx="3" fill="#5D4037"/>
+    <circle cx="144" cy="420" r="35" fill="#43A047"/>
+    <circle cx="130" cy="430" r="28" fill="#388E3C"/>
+    <circle cx="158" cy="430" r="28" fill="#388E3C"/>
+  </g>
+
+  <!-- 远景树木 - 中左 -->
+  <g>
+    <rect x="280" y="460" width="6" height="45" rx="3" fill="#5D4037"/>
+    <circle cx="283" cy="445" r="28" fill="#66BB6A"/>
+    <circle cx="270" cy="452" r="22" fill="#4CAF50"/>
+    <circle cx="296" cy="452" r="22" fill="#4CAF50"/>
+  </g>
+
+  <!-- 远景树木 - 右 -->
+  <g>
+    <rect x="580" y="430" width="7" height="55" rx="3" fill="#5D4037"/>
+    <circle cx="583" cy="410" r="32" fill="#43A047"/>
+    <circle cx="570" cy="420" r="25" fill="#388E3C"/>
+    <circle cx="597" cy="420" r="25" fill="#388E3C"/>
+  </g>
+
+  <!-- 中路绿色草坡 -->
+  <ellipse cx="375" cy="620" rx="500" ry="160" fill="url(#hill2Grad)"/>
+
+  <!-- 农舍 -->
+  <g transform="translate(280, 510)">
+    <!-- 墙体 -->
+    <rect x="0" y="30" width="80" height="60" rx="2" fill="url(#wallGrad)" stroke="#E0C8A0" stroke-width="1"/>
+    <!-- 屋顶 -->
+    <polygon points="-10,32 40,0 95,32" fill="url(#roofGrad)"/>
+    <polygon points="-10,32 40,0 40,32" fill="#BF360C"/>
+    <!-- 门 -->
+    <rect x="30" y="50" width="20" height="40" rx="2" fill="#8D6E63"/>
+    <circle cx="46" cy="72" r="2" fill="#FFD54F"/>
+    <!-- 窗户 -->
+    <rect x="8" y="40" width="14" height="14" rx="1" fill="#B3E5FC" stroke="#8D6E63" stroke-width="1"/>
+    <line x1="15" y1="40" x2="15" y2="54" stroke="#8D6E63" stroke-width="1"/>
+    <line x1="8" y1="47" x2="22" y2="47" stroke="#8D6E63" stroke-width="1"/>
+    <!-- 烟囱 -->
+    <rect x="55" y="-5" width="14" height="30" fill="#795548"/>
+    <!-- 烟 -->
+    <circle cx="62" cy="-10" r="5" fill="rgba(255,255,255,0.4)"/>
+    <circle cx="66" cy="-18" r="7" fill="rgba(255,255,255,0.3)"/>
+    <circle cx="64" cy="-28" r="8" fill="rgba(255,255,255,0.2)"/>
+  </g>
+
+  <!-- 近景田地 -->
+  <rect x="0" y="630" width="750" height="170" fill="url(#fieldGrad)"/>
+
+  <!-- 田地纹理 - 作物行 -->
+  <g opacity="0.6">
+    <line x1="0" y1="660" x2="750" y2="660" stroke="#4CAF50" stroke-width="1"/>
+    <line x1="0" y1="680" x2="750" y2="680" stroke="#4CAF50" stroke-width="1"/>
+    <line x1="0" y1="700" x2="750" y2="700" stroke="#4CAF50" stroke-width="1"/>
+    <line x1="0" y1="720" x2="750" y2="720" stroke="#4CAF50" stroke-width="1"/>
+    <line x1="0" y1="740" x2="750" y2="740" stroke="#4CAF50" stroke-width="1"/>
+    <line x1="0" y1="760" x2="750" y2="760" stroke="#4CAF50" stroke-width="1"/>
+  </g>
+
+  <!-- 作物小图标（田地中） -->
+  <g>
+    <text x="60" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="140" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="220" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="340" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="420" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="500" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="580" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="660" y="672" font-size="20" opacity="0.7">🌱</text>
+    <text x="100" y="712" font-size="20" opacity="0.7">🌾</text>
+    <text x="200" y="712" font-size="20" opacity="0.7">🌾</text>
+    <text x="300" y="712" font-size="20" opacity="0.7">🌾</text>
+    <text x="450" y="712" font-size="20" opacity="0.7">🌾</text>
+    <text x="550" y="712" font-size="20" opacity="0.7">🌾</text>
+  </g>
+
+  <!-- 栅栏 -->
+  <g transform="translate(0, 620)">
+    <line x1="0" y1="10" x2="750" y2="10" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="0" y1="0" x2="750" y2="0" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="20" y1="-8" x2="20" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="80" y1="-8" x2="80" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="140" y1="-8" x2="140" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="200" y1="-8" x2="200" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="260" y1="-8" x2="260" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="480" y1="-8" x2="480" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="540" y1="-8" x2="540" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="600" y1="-8" x2="600" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="660" y1="-8" x2="660" y2="18" stroke="#8D6E63" stroke-width="3"/>
+    <line x1="720" y1="-8" x2="720" y2="18" stroke="#8D6E63" stroke-width="3"/>
+  </g>
+
+  <!-- 前方大树 左 -->
+  <g transform="translate(60, 440)">
+    <rect x="20" y="100" width="14" height="90" rx="5" fill="#6D4C41"/>
+    <circle cx="27" cy="90" r="55" fill="#388E3C"/>
+    <circle cx="0" cy="105" r="42" fill="#43A047"/>
+    <circle cx="55" cy="105" r="42" fill="#43A047"/>
+    <circle cx="27" cy="60" r="40" fill="#4CAF50"/>
+    <circle cx="10" cy="75" r="35" fill="#66BB6A"/>
+    <circle cx="44" cy="75" r="35" fill="#66BB6A"/>
+  </g>
+
+  <!-- 前方大树 右 -->
+  <g transform="translate(590, 450)">
+    <rect x="22" y="100" width="12" height="80" rx="5" fill="#6D4C41"/>
+    <circle cx="28" cy="85" r="48" fill="#388E3C"/>
+    <circle cx="5" cy="98" r="38" fill="#43A047"/>
+    <circle cx="50" cy="98" r="38" fill="#43A047"/>
+    <circle cx="28" cy="58" r="35" fill="#4CAF50"/>
+    <circle cx="10" cy="72" r="30" fill="#66BB6A"/>
+    <circle cx="46" cy="72" r="30" fill="#66BB6A"/>
+  </g>
+
+  <!-- 蝴蝶 -->
+  <g transform="translate(380, 340) scale(0.6)">
+    <ellipse cx="0" cy="0" rx="12" ry="8" fill="#FF8A80" transform="rotate(-30)"/>
+    <ellipse cx="0" cy="0" rx="12" ry="8" fill="#FF5252" transform="rotate(30)"/>
+    <ellipse cx="0" cy="8" rx="8" ry="6" fill="#FF8A80" transform="rotate(-20)"/>
+    <ellipse cx="0" cy="8" rx="8" ry="6" fill="#FF5252" transform="rotate(20)"/>
+    <circle cx="0" cy="0" r="2" fill="#5D4037"/>
+  </g>
+
+  <!-- 小鸟 -->
+  <g transform="translate(300, 200)" opacity="0.7">
+    <path d="M0 0 Q10 -12 20 0 Q30 -12 40 0" fill="none" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(330, 180)" opacity="0.5">
+    <path d="M0 0 Q8 -10 16 0 Q24 -10 32 0" fill="none" stroke="#5D4037" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 田间小路 -->
+  <path d="M350 800 Q360 700 375 630 L425 630 Q440 700 450 800" fill="#C8A96E" opacity="0.4"/>
+
+  <!-- 装饰性草叶 -->
+  <g opacity="0.5">
+    <path d="M150 630 Q155 610 160 630" fill="none" stroke="#66BB6A" stroke-width="2"/>
+    <path d="M155 630 Q162 608 168 630" fill="none" stroke="#81C784" stroke-width="2"/>
+    <path d="M500 630 Q505 612 510 630" fill="none" stroke="#66BB6A" stroke-width="2"/>
+    <path d="M505 630 Q510 605 516 630" fill="none" stroke="#81C784" stroke-width="2"/>
+  </g>
+</svg>

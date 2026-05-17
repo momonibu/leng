@@ -442,3 +442,9 @@ export default {
 .fish-value {
   font-size: 24rpx;
   color: #3f6839;
+}
+
+.bottom-space {
+  height: 30rpx;
+}
+</style>

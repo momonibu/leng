@@ -1,880 +1,2421 @@
 <template>
-  <!-- 农场页面容器 -->
-  <view class="farm-container">
-    <!-- 顶部导航栏 -->
-    <view class="farm-header">
-      <text class="header-title">🏡 我的农场</text>
-      <view class="header-stats">
-        <text class="stat-item">💰 {{ userData.gold }}</text>
-        <text class="stat-item">💎 {{ userData.zhNongZhi }}</text>
+  <view class="farm-page">
+    <view class="farm-topbar">
+      <view class="farm-tab-bar">
+        <view
+          class="farm-tab"
+          :class="{ active: activeTab === 'mine' }"
+          @tap="switchTab('mine')"
+        >
+          <text>我的农场</text>
+        </view>
+        <view
+          class="farm-tab"
+          :class="{ active: activeTab === 'friend' }"
+          @tap="switchTab('friend')"
+        >
+          <text>好友农场</text>
+        </view>
+      </view>
+
+      <view class="farm-status-card">
+        <view class="status-main">
+          <view class="status-title-wrap">
+            <text class="status-title">晴空农庄</text>
+            <text class="status-subtitle">经典农场视角 · 2.5D 地块布局</text>
+          </view>
+          <view class="status-bag-btn" @tap="openStorage">
+            <text class="bag-btn-label">仓库</text>
+            <text class="bag-btn-count">{{ inventoryCount }}</text>
+          </view>
+        </view>
+
+        <view class="status-meta">
+          <view class="meta-pill">
+            <text class="meta-label">已开垦</text>
+            <text class="meta-value">{{ unlockedCount }}/24</text>
+          </view>
+          <view class="meta-pill">
+            <text class="meta-label">等级</text>
+            <text class="meta-value">Lv.{{ playerLevel }}</text>
+          </view>
+          <view class="meta-pill">
+            <text class="meta-label">成熟</text>
+            <text class="meta-value">{{ maturedCount }} 块</text>
+          </view>
+        </view>
+
+        <view class="resource-strip">
+          <view class="resource-card gold">
+            <text class="resource-name">金币</text>
+            <text class="resource-value">{{ goldCount }}</text>
+          </view>
+          <view class="resource-card diamond">
+            <text class="resource-name">钻石</text>
+            <text class="resource-value">{{ diamondCount }}</text>
+          </view>
+          <view class="resource-card vitality">
+            <text class="resource-name">护理</text>
+            <text class="resource-value">{{ activeToolMeta.name }}</text>
+          </view>
+        </view>
+
+        <view class="exp-panel">
+          <view class="exp-text-row">
+            <text class="exp-title">成长值</text>
+            <text class="exp-value">{{ playerExp }}/{{ expMax }}</text>
+          </view>
+          <view class="exp-bar">
+            <view class="exp-fill" :style="{ width: expPercent + '%' }"></view>
+          </view>
+          <text class="exp-hint">{{ activeToolMeta.tip }}</text>
+        </view>
       </view>
     </view>
 
-    <!-- 导航标签 -->
-    <view class="farm-nav">
-      <view 
-        v-for="tab in navTabs" 
-        :key="tab.id" 
-        :class="['nav-item', { active: activeTab === tab.id }]"
-        @click="activeTab = tab.id"
-      >
-        <text class="nav-icon">{{ tab.icon }}</text>
-        <text class="nav-text">{{ tab.name }}</text>
-      </view>
-    </view>
+    <scroll-view class="farm-main" scroll-y :show-scrollbar="false">
+      <view class="farm-scene">
+        <view class="scene-sky">
+          <view class="sun-halo"></view>
+          <view class="cloud cloud-a"></view>
+          <view class="cloud cloud-b"></view>
+          <view class="cloud cloud-c"></view>
+          <view class="bird bird-a"></view>
+          <view class="bird bird-b"></view>
+        </view>
 
-    <!-- 主要内容区 -->
-    <view class="farm-content">
-      <!-- 农田区域 -->
-      <view v-if="activeTab === 'land'" class="land-section">
-        <view class="land-grid">
-          <view 
-            v-for="(land, index) in farmLand" 
-            :key="index" 
-            :class="['land-cell', { planted: land.crop, ready: land.ready, empty: !land.crop }]"
-            @click="handleLandClick(index)"
+        <view class="scene-hills">
+          <view class="hill hill-back"></view>
+          <view class="hill hill-middle"></view>
+          <view class="hill hill-front"></view>
+        </view>
+
+        <view class="scene-yard">
+          <view class="farmhouse">
+            <view class="farmhouse-roof"></view>
+            <view class="farmhouse-body"></view>
+            <view class="farmhouse-door"></view>
+            <view class="farmhouse-window left"></view>
+            <view class="farmhouse-window right"></view>
+            <view class="farmhouse-chimney"></view>
+            <view class="smoke smoke-a"></view>
+            <view class="smoke smoke-b"></view>
+          </view>
+
+          <view class="pond-wrap">
+            <view class="pond-water"></view>
+            <view class="pond-shine"></view>
+          </view>
+
+          <view class="tree-group">
+            <view class="tree tree-a"></view>
+            <view class="tree tree-b"></view>
+            <view class="tree tree-c"></view>
+          </view>
+        </view>
+
+        <view class="field-board">
+          <view class="field-board-head">
+            <view>
+              <text class="field-title">主农田</text>
+              <text class="field-subtitle">点地块就能播种、护理和收成</text>
+            </view>
+            <view class="field-stats">
+              <view class="field-stat-item">
+                <text class="field-stat-num">{{ growingCount }}</text>
+                <text class="field-stat-label">生长中</text>
+              </view>
+              <view class="field-stat-item">
+                <text class="field-stat-num">{{ statusCount }}</text>
+                <text class="field-stat-label">需护理</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="plot-rows">
+            <view
+              v-for="(row, rowIndex) in plotRows"
+              :key="'row-' + rowIndex"
+              class="plot-row"
+              :class="'row-' + rowIndex"
+            >
+              <view
+                v-for="plot in row"
+                :key="plot.id"
+                class="plot-cell"
+                :class="plotClasses(plot)"
+                @tap="handlePlotTap(plot.id)"
+              >
+                <view class="plot-shadow"></view>
+                <view class="plot-base"></view>
+                <view class="plot-ridge ridge-a"></view>
+                <view class="plot-ridge ridge-b"></view>
+
+                <view v-if="plot.locked" class="plot-lock-mask">
+                  <text class="lock-title">未解锁</text>
+                  <text class="lock-desc">升级后自动开放</text>
+                </view>
+
+                <view v-else class="plot-content">
+                  <text class="plot-index">{{ formatPlotIndex(plot.id) }}</text>
+
+                  <view v-if="plot.status" class="plot-status-badge">
+                    <text>{{ getStatusBadge(plot.status) }}</text>
+                  </view>
+
+                  <view v-if="plot.guardUntil > nowTick" class="plot-guard-badge">
+                    <text>护</text>
+                  </view>
+
+                  <view v-if="!plot.crop" class="plot-empty">
+                    <view class="plot-empty-ring"></view>
+                    <text class="plot-empty-title">空地</text>
+                    <text class="plot-empty-desc">点击播种</text>
+                  </view>
+
+                  <view v-else class="crop-stack">
+                    <view class="crop-shadow-ellipse"></view>
+                    <text
+                      class="crop-sprite"
+                      :class="{
+                        matured: plot.isMatured,
+                        warning: !!plot.status
+                      }"
+                    >
+                      {{ getCropEmoji(plot) }}
+                    </text>
+                    <text class="crop-name">{{ getCropName(plot) }}</text>
+
+                    <view class="crop-progress-track">
+                      <view
+                        class="crop-progress-fill"
+                        :class="{ matured: plot.isMatured }"
+                        :style="{ width: plot.progress + '%' }"
+                      ></view>
+                    </view>
+
+                    <text class="crop-timer">
+                      {{ plot.isMatured ? '可收获' : getRemainingText(plot) }}
+                    </text>
+
+                    <view v-if="plot.isMatured" class="crop-glow-ring"></view>
+                  </view>
+
+                  <view v-if="plot.showWater" class="water-ring water-ring-a"></view>
+                  <view v-if="plot.showWater" class="water-ring water-ring-b"></view>
+                  <view v-if="plot.showEffect" class="plot-effect-pop">
+                    <text>{{ plot.effectText }}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="scene-entrances">
+          <view
+            class="entrance-sign"
+            :class="{ locked: playerLevel < 5 }"
+            @tap="goToScene('farming', 5)"
           >
-            <view v-if="land.crop" class="crop-info">
-              <text class="crop-icon">{{ land.crop.icon }}</text>
-              <text class="crop-name">{{ land.crop.name }}</text>
-              <view v-if="!land.ready" class="crop-progress">
-                <view class="progress-bar" :style="{ width: land.progress + '%' }"></view>
-              </view>
-              <text v-if="land.ready" class="ready-text">可收获</text>
-            </view>
-            <view v-else class="empty-land">
-              <text class="empty-icon">🌱</text>
-              <text class="empty-text">空地</text>
-            </view>
+            <text class="entrance-icon">养</text>
+            <text class="entrance-title">养殖场</text>
+            <text class="entrance-desc">{{ playerLevel < 5 ? 'Lv5解锁' : '产蛋奶收益' }}</text>
+          </view>
+          <view
+            class="entrance-sign"
+            :class="{ locked: playerLevel < 5 }"
+            @tap="goToScene('mining', 5)"
+          >
+            <text class="entrance-icon">矿</text>
+            <text class="entrance-title">矿场</text>
+            <text class="entrance-desc">{{ playerLevel < 5 ? 'Lv5解锁' : '稀有矿石' }}</text>
+          </view>
+          <view
+            class="entrance-sign"
+            :class="{ locked: playerLevel < 8 }"
+            @tap="goToScene('fishing', 8)"
+          >
+            <text class="entrance-icon">渔</text>
+            <text class="entrance-title">渔场</text>
+            <text class="entrance-desc">{{ playerLevel < 8 ? 'Lv8解锁' : '高阶收益' }}</text>
           </view>
         </view>
-        
-        <!-- 种植弹窗 -->
-        <view v-if="showPlantModal" class="modal-overlay" @click="showPlantModal = false">
-          <view class="modal-content" @click.stop>
-            <text class="modal-title">选择作物</text>
-            <view class="crop-list">
-              <view 
-                v-for="crop in cropTypes" 
-                :key="crop.id" 
-                class="crop-item"
-                @click="plantCrop(crop)"
-              >
-                <text class="crop-icon-lg">{{ crop.icon }}</text>
-                <text class="crop-name">{{ crop.name }}</text>
-                <text class="crop-info-text">生长时间: {{ crop.growTime / 1000 }}秒</text>
-                <text class="crop-yield">产量: {{ crop.yield }}</text>
-              </view>
-            </view>
+
+        <view class="farm-summary">
+          <view class="summary-card">
+            <text class="summary-num">{{ emptyCount }}</text>
+            <text class="summary-label">空地待播种</text>
           </view>
+          <view class="summary-card">
+            <text class="summary-num">{{ guardedCount }}</text>
+            <text class="summary-label">已防护地块</text>
+          </view>
+          <view class="summary-card">
+            <text class="summary-num">{{ inventoryCount }}</text>
+            <text class="summary-label">仓库库存</text>
+          </view>
+        </view>
+
+        <view class="bottom-padding"></view>
+      </view>
+    </scroll-view>
+
+    <view class="farm-toolbar">
+      <view class="toolbar-head">
+        <view>
+          <text class="toolbar-title">农具栏</text>
+          <text class="toolbar-tip">{{ activeToolMeta.tip }}</text>
+        </view>
+        <view class="toolbar-current">
+          <text>{{ activeToolMeta.name }}</text>
         </view>
       </view>
 
-      <!-- 牧场区域 -->
-      <view v-if="activeTab === 'animal'" class="animal-section">
-        <view class="animal-list">
-          <view v-for="(animal, index) in animals" :key="index" class="animal-card">
-            <text class="animal-icon">{{ animal.icon }}</text>
-            <view class="animal-info">
-              <text class="animal-name">{{ animal.name }}</text>
-              <text class="animal-product">{{ animal.produce }} x{{ animal.produceCount }}</text>
-            </view>
-            <view v-if="!animal.ready" class="animal-timer">{{ formatTime(animal.timeLeft) }}</view>
-            <view v-else class="harvest-btn" @click="harvestAnimal(index)">收获</view>
+      <view class="toolbar-actions">
+        <view
+          v-for="tool in tools"
+          :key="tool.id"
+          class="tool-btn"
+          :class="[tool.id, { active: selectedTool === tool.id }]"
+          @tap="selectTool(tool.id)"
+        >
+          <view class="tool-icon-wrap">
+            <text class="tool-icon">{{ tool.short }}</text>
           </view>
-        </view>
-        
-        <!-- 添加动物 -->
-        <view v-if="animals.length < 5" class="add-animal" @click="showAnimalModal = true">
-          <text class="add-icon">+</text>
-          <text class="add-text">添加动物</text>
-        </view>
-        
-        <!-- 动物选择弹窗 -->
-        <view v-if="showAnimalModal" class="modal-overlay" @click="showAnimalModal = false">
-          <view class="modal-content" @click.stop>
-            <text class="modal-title">选择动物</text>
-            <view class="animal-list-modal">
-              <view 
-                v-for="animal in animalTypes" 
-                :key="animal.id" 
-                class="animal-item"
-                @click="buyAnimal(animal)"
-              >
-                <text class="animal-icon-lg">{{ animal.icon }}</text>
-                <text class="animal-name">{{ animal.name }}</text>
-                <text class="animal-product">{{ animal.produce }} x{{ animal.produceCount }}</text>
-              </view>
-            </view>
-          </view>
+          <text class="tool-label">{{ tool.name }}</text>
         </view>
       </view>
+    </view>
 
-      <!-- 好友区域 -->
-      <view v-if="activeTab === 'friend'" class="friend-section">
-        <view class="friend-list">
-          <view v-for="(friend, index) in friends" :key="index" class="friend-card">
-            <view class="friend-avatar">{{ friend.avatar }}</view>
-            <view class="friend-info">
-              <text class="friend-name">{{ friend.name }}</text>
-              <text class="friend-status">{{ friend.status }}</text>
+    <view v-if="showHarvestModal" class="modal-overlay" @tap="closeHarvestModal">
+      <view class="harvest-modal" @tap.stop>
+        <view class="harvest-header">
+          <text class="harvest-title">收获作物</text>
+          <text class="harvest-close" @tap="closeHarvestModal">×</text>
+        </view>
+
+        <view v-if="harvestTargetPlot && harvestTargetSeed" class="harvest-main">
+          <view class="harvest-crop-display">
+            <text class="harvest-crop-icon">{{ getCropEmoji(harvestTargetPlot) }}</text>
+            <view class="harvest-crop-info">
+              <text class="harvest-crop-name">{{ harvestTargetSeed.name }}</text>
+              <text class="harvest-crop-desc">成熟地块可立即收成，广告收成还能拿助农值</text>
             </view>
-            <view class="friend-action">
-              <text v-if="friend.canSteal" class="steal-btn" @click="stealFromFriend(index)">偷菜</text>
-              <text v-else class="no-steal">无菜可偷</text>
+          </view>
+
+          <view class="harvest-actions">
+            <view class="harvest-btn ad" @tap="harvestWithAd">
+              <text class="harvest-btn-tag">高收益</text>
+              <text class="harvest-btn-title">看广告收成</text>
+              <text class="harvest-btn-desc">100% 产量 + {{ harvestBonusZhNong }} 助农值</text>
+            </view>
+            <view class="harvest-btn free" @tap="harvestFree">
+              <text class="harvest-btn-tag light">快捷</text>
+              <text class="harvest-btn-title">直接收成</text>
+              <text class="harvest-btn-desc">获得 30% 产量，适合快速清地</text>
             </view>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 底部占位 -->
-    <view class="bottom-space"></view>
+    <view v-if="showShopModal" class="modal-overlay" @tap="closeShop">
+      <view class="shop-modal" @tap.stop>
+        <view class="modal-header">
+          <view>
+            <text class="modal-title">种子商店</text>
+            <text class="modal-subtitle">地块 {{ plantTargetIndex + 1 }} 准备播种</text>
+          </view>
+          <text class="modal-close" @tap="closeShop">×</text>
+        </view>
+
+        <scroll-view scroll-y class="modal-body">
+          <view class="shop-balance">
+            <text class="shop-balance-label">当前金币</text>
+            <text class="shop-balance-value">{{ goldCount }}</text>
+          </view>
+
+          <view
+            v-for="seed in availableSeeds"
+            :key="seed.id"
+            class="seed-item"
+            @tap="buySeed(seed)"
+          >
+            <view class="seed-left">
+              <view class="seed-icon-wrap">
+                <text class="seed-icon">{{ seed.icon }}</text>
+              </view>
+              <view class="seed-info">
+                <text class="seed-name">{{ seed.name }}</text>
+                <text class="seed-desc">成熟 {{ formatGrowTime(seed.growthTime) }} · 产量 {{ seed.yield }}</text>
+              </view>
+            </view>
+            <view class="seed-right">
+              <text class="seed-price">{{ seed.price }} 金币</text>
+              <text class="seed-exp">+{{ seed.exp }} 经验</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <view v-if="showStorageModal" class="modal-overlay" @tap="closeStorage">
+      <view class="storage-modal" @tap.stop>
+        <view class="modal-header">
+          <view>
+            <text class="modal-title">农场仓库</text>
+            <text class="modal-subtitle">收成会自动归入这里</text>
+          </view>
+          <text class="modal-close" @tap="closeStorage">×</text>
+        </view>
+
+        <scroll-view scroll-y class="modal-body">
+          <view class="storage-summary">
+            <view class="storage-summary-item">
+              <text class="storage-summary-num">{{ inventoryCount }}</text>
+              <text class="storage-summary-label">总库存</text>
+            </view>
+            <view class="storage-summary-item">
+              <text class="storage-summary-num">{{ inventory.length }}</text>
+              <text class="storage-summary-label">作物种类</text>
+            </view>
+          </view>
+
+          <view v-if="inventory.length === 0" class="empty-state">
+            <text class="empty-state-title">仓库还没有收成</text>
+            <text class="empty-state-desc">先去播种几块地，成熟后这里会自动累积作物</text>
+          </view>
+
+          <view v-else class="inventory-grid">
+            <view
+              v-for="item in inventory"
+              :key="item.id"
+              class="inventory-item"
+            >
+              <view class="inventory-icon-wrap">
+                <text class="inventory-icon">{{ item.icon }}</text>
+              </view>
+              <text class="inventory-name">{{ item.name }}</text>
+              <text class="inventory-count">x{{ item.count }}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
   </view>
 </template>
 
 <script>
-/**
- * 农场页面组件
- * 功能：农田种植、牧场养殖、好友偷菜等农场游戏核心玩法
- */
-import { getUserData, saveUserData, cropTypes, animalTypes, getRandomInt } from '@/utils/index.js'
+import {
+  cropTypes,
+  getCropStage,
+  getCropStageIcon,
+  getUserData,
+  saveUserData,
+  addZhNongZhi,
+  addInventoryItem
+} from '@/utils/index.js'
+
+const TOTAL_PLOTS = 24
+const INITIAL_UNLOCKED = 6
+const TOOL_META = {
+  plant: { name: '播种', short: '播', tip: '点击空地直接播种，成熟后再来收获。' },
+  water: { name: '浇水', short: '水', tip: '给生长中的作物补水，立刻推进 8% 生长进度。' },
+  fertilize: { name: '施肥', short: '肥', tip: '给作物施肥，推进 16% 生长进度。' },
+  pest: { name: '除草除虫', short: '护', tip: '清理缺水、虫害和杂草，让地块恢复正常状态。' },
+  guard: { name: '防护', short: '盾', tip: '给地块加 30 分钟防护，降低异常状态出现概率。' }
+}
+const STATUS_META = {
+  dry: { badge: '旱', name: '缺水' },
+  bug: { badge: '虫', name: '虫害' },
+  weed: { badge: '草', name: '杂草' }
+}
 
 export default {
-  /**
-   * 组件数据
-   */
   data() {
     return {
-      // 用户数据
-      userData: {},
-      // 当前选中的标签页
-      activeTab: 'land',
-      // 导航标签列表
-      navTabs: [
-        { id: 'land', name: '农田', icon: '🌾' },
-        { id: 'animal', name: '牧场', icon: '🐄' },
-        { id: 'friend', name: '好友', icon: '👥' }
-      ],
-      // 农田数据
-      farmLand: [],
-      // 动物列表
-      animals: [],
-      // 好友列表（模拟数据）
-      friends: [
-        { avatar: '👨‍🌾', name: '农场达人', status: '有3块地可偷', canSteal: true },
-        { avatar: '👩‍🌾', name: '田园牧歌', status: '作物刚种下', canSteal: false },
-        { avatar: '🧑‍🌾', name: '快乐农夫', status: '有1块地可偷', canSteal: true }
-      ],
-      // 种植弹窗显示状态
-      showPlantModal: false,
-      // 动物弹窗显示状态
-      showAnimalModal: false,
-      // 选中的土地索引
-      selectedLandIndex: -1,
-      // 定时器数组（用于清理）
-      timers: []
+      activeTab: 'mine',
+      selectedTool: 'plant',
+      playerLevel: 1,
+      playerExp: 0,
+      goldCount: 0,
+      diamondCount: 100,
+      unlockedCount: INITIAL_UNLOCKED,
+      nowTick: Date.now(),
+
+      farmPlots: [],
+      inventory: [],
+
+      showHarvestModal: false,
+      showShopModal: false,
+      showStorageModal: false,
+      harvestTargetIndex: -1,
+      plantTargetIndex: -1,
+
+      tools: Object.keys(TOOL_META).map(id => ({ id, ...TOOL_META[id] })),
+      seedList: [],
+
+      growthTimer: null
     }
   },
-  
-  /**
-   * 页面加载时触发
-   */
+
+  computed: {
+    expMax() {
+      return 100 + (this.playerLevel - 1) * 50
+    },
+    expPercent() {
+      return Math.min(100, Math.floor((this.playerExp / this.expMax) * 100))
+    },
+    availableSeeds() {
+      return this.seedList.filter(seed => seed.unlockLevel <= this.playerLevel)
+    },
+    activeToolMeta() {
+      return TOOL_META[this.selectedTool] || TOOL_META.plant
+    },
+    plotRows() {
+      return Array.from({ length: 6 }, (_, rowIndex) => (
+        this.farmPlots.slice(rowIndex * 4, rowIndex * 4 + 4)
+      ))
+    },
+    harvestTargetPlot() {
+      return this.farmPlots[this.harvestTargetIndex] || null
+    },
+    harvestTargetSeed() {
+      if (!this.harvestTargetPlot || !this.harvestTargetPlot.crop) return null
+      return this.resolveSeed(this.harvestTargetPlot.crop)
+    },
+    harvestBonusZhNong() {
+      if (!this.harvestTargetSeed) return 0
+      return Math.max(1, Math.round(this.harvestTargetSeed.yield * 0.4))
+    },
+    inventoryCount() {
+      return this.inventory.reduce((sum, item) => sum + (item.count || 0), 0)
+    },
+    maturedCount() {
+      return this.farmPlots.filter(plot => plot.isMatured && !plot.locked).length
+    },
+    growingCount() {
+      return this.farmPlots.filter(plot => plot.crop && !plot.isMatured && !plot.locked).length
+    },
+    emptyCount() {
+      return this.farmPlots.filter(plot => !plot.locked && !plot.crop).length
+    },
+    statusCount() {
+      return this.farmPlots.filter(plot => !plot.locked && !!plot.status).length
+    },
+    guardedCount() {
+      return this.farmPlots.filter(plot => !plot.locked && (plot.guardUntil || 0) > this.nowTick).length
+    }
+  },
+
   onLoad() {
-    this.loadData()
-    this.startTimers()
+    this.initSeedList()
+    this.loadUserData()
+    this.startAnimations()
   },
-  
-  /**
-   * 页面卸载时触发
-   */
+
+  onShow() {
+    this.loadUserData()
+  },
+
   onUnload() {
-    this.clearTimers()
+    this.stopAnimations()
+    this.persistUserData()
   },
-  
-  /**
-   * 方法集合
-   */
+
   methods: {
-    /**
-     * 加载用户数据
-     */
-    loadData() {
-      this.userData = getUserData()
-      this.farmLand = this.userData.farmLand.length > 0 ? this.userData.farmLand : this.initFarmLand()
-      this.animals = this.userData.animals.length > 0 ? this.userData.animals : []
+    initSeedList() {
+      this.seedList = cropTypes.map(crop => ({
+        id: crop.id,
+        name: crop.name,
+        icon: crop.icon,
+        price: crop.yield * 5 + crop.exp,
+        growthTime: crop.growTime,
+        yield: crop.yield,
+        exp: crop.exp,
+        unlockLevel: crop.unlockLevel || 1,
+        growStages: crop.growStages || ['🌰', '🌱', '🌿', '🌳', crop.icon]
+      }))
     },
-    
-    /**
-     * 初始化农田数据
-     */
-    initFarmLand() {
-      const land = []
-      for (let i = 0; i < 6; i++) {
-        land.push({
-          crop: null,
-          plantedAt: 0,
-          ready: false,
-          progress: 0
-        })
-      }
-      return land
-    },
-    
-    /**
-     * 启动所有定时器
-     */
-    startTimers() {
-      this.clearTimers()
-      
-      // 启动农田生长定时器
-      this.farmLand.forEach((land, index) => {
-        if (land.crop && !land.ready) {
-          this.startLandTimer(index)
-        }
-      })
-      
-      // 启动动物产出定时器
-      this.animals.forEach((animal, index) => {
-        if (!animal.ready) {
-          this.startAnimalTimer(index)
-        }
-      })
-    },
-    
-    /**
-     * 启动单个农田的生长定时器
-     * @param {number} index - 农田索引
-     */
-    startLandTimer(index) {
-      const timer = setInterval(() => {
-        const land = this.farmLand[index]
-        if (!land.crop || land.ready) {
-          clearInterval(timer)
-          return
-        }
-        
-        const now = Date.now()
-        const elapsed = now - land.plantedAt
-        const progress = Math.min((elapsed / land.crop.growTime) * 100, 100)
-        
-        this.farmLand[index].progress = progress
-        
-        // 作物成熟
-        if (progress >= 100) {
-          this.farmLand[index].ready = true
-          clearInterval(timer)
-          uni.showToast({ title: `${land.crop.name}成熟了!`, icon: 'none' })
-        }
-        
-        this.saveFarmData()
-      }, 1000)
-      
-      this.timers.push(timer)
-    },
-    
-    /**
-     * 启动单个动物的产出定时器
-     * @param {number} index - 动物索引
-     */
-    startAnimalTimer(index) {
-      const timer = setInterval(() => {
-        const animal = this.animals[index]
-        if (animal.ready) {
-          clearInterval(timer)
-          return
-        }
-        
-        if (animal.timeLeft > 0) {
-          this.animals[index].timeLeft -= 1000
-        } else {
-          this.animals[index].ready = true
-          clearInterval(timer)
-          uni.showToast({ title: `${animal.name}产出了!`, icon: 'none' })
-        }
-        
-        this.saveFarmData()
-      }, 1000)
-      
-      this.timers.push(timer)
-    },
-    
-    /**
-     * 清理所有定时器
-     */
-    clearTimers() {
-      this.timers.forEach(timer => clearInterval(timer))
-      this.timers = []
-    },
-    
-    /**
-     * 处理农田点击事件
-     * @param {number} index - 农田索引
-     */
-    handleLandClick(index) {
-      const land = this.farmLand[index]
-      
-      if (land.ready) {
-        // 收获作物
-        this.harvestCrop(index)
-      } else if (!land.crop) {
-        // 打开种植弹窗
-        this.selectedLandIndex = index
-        this.showPlantModal = true
-      }
-    },
-    
-    /**
-     * 种植作物
-     * @param {object} crop - 作物类型
-     */
-    plantCrop(crop) {
-      this.farmLand[this.selectedLandIndex] = {
-        crop,
-        plantedAt: Date.now(),
-        ready: false,
-        progress: 0
-      }
-      
-      this.showPlantModal = false
-      this.startLandTimer(this.selectedLandIndex)
-      this.saveFarmData()
-      
-      uni.showToast({ title: `种下了${crop.name}`, icon: 'none' })
-    },
-    
-    /**
-     * 收获作物
-     * @param {number} index - 农田索引
-     */
-    harvestCrop(index) {
-      const land = this.farmLand[index]
-      const yieldAmount = land.crop.yield
-      
-      this.userData.harvestCount++
-      this.userData.inventory.push({
-        id: Date.now(),
-        type: land.crop.name,
-        icon: land.crop.icon,
-        amount: yieldAmount,
-        source: 'farm'
-      })
-      
-      // 重置农田状态
-      this.farmLand[index] = {
+
+    createPlot(index, overrides = {}) {
+      return {
+        id: index,
         crop: null,
+        progress: 0,
+        stage: 0,
+        isMatured: false,
         plantedAt: 0,
-        ready: false,
-        progress: 0
+        locked: index >= INITIAL_UNLOCKED,
+        status: null,
+        statusUpdatedAt: 0,
+        guardUntil: 0,
+        showWater: false,
+        showEffect: false,
+        effectText: '',
+        ...overrides
       }
-      
-      this.saveFarmData()
-      
-      uni.showToast({ title: `收获了${yieldAmount}个${land.crop.name}`, icon: 'none' })
     },
-    
-    /**
-     * 收获动物产出
-     * @param {number} index - 动物索引
-     */
-    harvestAnimal(index) {
-      const animal = this.animals[index]
-      
-      this.userData.inventory.push({
-        id: Date.now(),
-        type: animal.produce,
-        icon: animal.produce,
-        amount: animal.produceCount,
+
+    normalizePlots(rawPlots = []) {
+      const plots = Array.from({ length: TOTAL_PLOTS }, (_, index) => {
+        const raw = Array.isArray(rawPlots) ? rawPlots[index] : null
+        return this.createPlot(index, raw || {})
+      })
+
+      if (!Array.isArray(rawPlots) || rawPlots.length === 0) {
+        return plots
+      }
+
+      return plots.map(plot => {
+        if (!plot.crop) {
+          return {
+            ...plot,
+            progress: 0,
+            stage: 0,
+            isMatured: false,
+            status: null
+          }
+        }
+
+        return plot
+      })
+    },
+
+    loadUserData() {
+      const userData = getUserData()
+      this.playerLevel = userData.level || 1
+      this.playerExp = userData.exp || 0
+      this.goldCount = userData.gold || 0
+      this.diamondCount = userData.diamond || 100
+      this.inventory = userData.inventory || []
+      this.farmPlots = this.normalizePlots(userData.farmLand)
+      this.refreshDerivedState()
+    },
+
+    serializePlots() {
+      return this.farmPlots.map(plot => ({
+        id: plot.id,
+        crop: plot.crop,
+        progress: plot.progress,
+        stage: plot.stage,
+        isMatured: plot.isMatured,
+        plantedAt: plot.plantedAt,
+        locked: plot.locked,
+        status: plot.status,
+        statusUpdatedAt: plot.statusUpdatedAt,
+        guardUntil: plot.guardUntil
+      }))
+    },
+
+    persistUserData() {
+      const userData = getUserData()
+      userData.level = this.playerLevel
+      userData.exp = this.playerExp
+      userData.gold = this.goldCount
+      userData.diamond = this.diamondCount
+      userData.inventory = this.inventory
+      userData.farmLand = this.serializePlots()
+      saveUserData(userData)
+    },
+
+    startAnimations() {
+      this.stopAnimations()
+      this.growthTimer = setInterval(() => {
+        this.refreshDerivedState()
+      }, 1000)
+    },
+
+    stopAnimations() {
+      if (this.growthTimer) {
+        clearInterval(this.growthTimer)
+        this.growthTimer = null
+      }
+    },
+
+    refreshDerivedState(shouldPersist = false) {
+      const now = Date.now()
+      this.nowTick = now
+      let needSave = shouldPersist
+
+      this.farmPlots = this.farmPlots.map(plot => {
+        const next = { ...plot }
+
+        if (!next.crop || next.locked) {
+          if (!next.crop) {
+            next.progress = 0
+            next.stage = 0
+            next.isMatured = false
+            next.status = null
+          }
+          return next
+        }
+
+        const seed = this.resolveSeed(next.crop)
+        if (!seed) return next
+
+        const progress = this.calculateProgress(next, seed, now)
+        const stage = getCropStage(seed, progress)
+        const isMatured = progress >= 100
+
+        next.progress = progress
+        next.stage = stage
+
+        if (next.isMatured !== isMatured) {
+          next.isMatured = isMatured
+          needSave = true
+        } else {
+          next.isMatured = isMatured
+        }
+
+        if (!isMatured && !next.status && (!next.guardUntil || next.guardUntil < now) && progress >= 20) {
+          const idle = now - (next.statusUpdatedAt || next.plantedAt || now)
+          if (idle > 15000 && Math.random() < 0.08) {
+            const pool = ['dry', 'bug', 'weed']
+            next.status = pool[Math.floor(Math.random() * pool.length)]
+            next.statusUpdatedAt = now
+            needSave = true
+          }
+        }
+
+        if (isMatured && next.status) {
+          next.status = null
+          next.statusUpdatedAt = now
+          needSave = true
+        }
+
+        return next
+      })
+
+      this.unlockedCount = this.farmPlots.filter(plot => !plot.locked).length
+
+      if (needSave) {
+        this.persistUserData()
+      }
+    },
+
+    calculateProgress(plot, seed, now = Date.now()) {
+      if (!plot.plantedAt) return 0
+      const elapsed = Math.max(0, now - plot.plantedAt)
+      return Math.min(100, Number(((elapsed / seed.growthTime) * 100).toFixed(1)))
+    },
+
+    resolveSeed(id) {
+      return this.seedList.find(seed => seed.id === id)
+    },
+
+    plotClasses(plot) {
+      return {
+        locked: plot.locked,
+        empty: !plot.locked && !plot.crop,
+        growing: !plot.locked && plot.crop && !plot.isMatured,
+        matured: !plot.locked && plot.isMatured,
+        warning: !plot.locked && !!plot.status
+      }
+    },
+
+    getCropEmoji(plot) {
+      const seed = this.resolveSeed(plot.crop)
+      if (!seed) return '🌱'
+      return getCropStageIcon(seed, plot.progress)
+    },
+
+    getCropName(plot) {
+      const seed = this.resolveSeed(plot.crop)
+      return seed ? seed.name : '作物'
+    },
+
+    getRemainingText(plot) {
+      const seed = this.resolveSeed(plot.crop)
+      if (!seed || !plot.plantedAt) return '等待播种'
+      const remain = Math.max(0, seed.growthTime - (this.nowTick - plot.plantedAt))
+      if (remain < 60000) {
+        return `${Math.ceil(remain / 1000)} 秒`
+      }
+      return `${Math.ceil(remain / 60000)} 分钟`
+    },
+
+    getStatusBadge(status) {
+      return STATUS_META[status] ? STATUS_META[status].badge : '!'
+    },
+
+    formatPlotIndex(index) {
+      return String(index + 1).padStart(2, '0')
+    },
+
+    formatGrowTime(ms) {
+      if (ms < 60000) return `${Math.floor(ms / 1000)} 秒`
+      return `${Math.floor(ms / 60000)} 分钟`
+    },
+
+    showPlotEffect(index, effectText, withWater = false) {
+      const plot = this.farmPlots[index]
+      if (!plot) return
+
+      plot.effectText = effectText
+      plot.showEffect = true
+      plot.showWater = withWater
+
+      setTimeout(() => {
+        if (!this.farmPlots[index]) return
+        this.farmPlots[index].showEffect = false
+        this.farmPlots[index].effectText = ''
+      }, 900)
+
+      if (withWater) {
+        setTimeout(() => {
+          if (!this.farmPlots[index]) return
+          this.farmPlots[index].showWater = false
+        }, 1300)
+      }
+    },
+
+    switchTab(tab) {
+      if (tab === 'friend') {
+        uni.showToast({ title: '好友农场下一版补上偷菜互动', icon: 'none' })
+        return
+      }
+      this.activeTab = tab
+    },
+
+    selectTool(toolId) {
+      this.selectedTool = toolId
+      uni.showToast({ title: `${TOOL_META[toolId].name}已就位`, icon: 'none' })
+    },
+
+    handlePlotTap(index) {
+      const plot = this.farmPlots[index]
+      if (!plot) return
+
+      if (plot.locked) {
+        uni.showToast({ title: '继续升级，下一块地很快就开', icon: 'none' })
+        return
+      }
+
+      if (this.selectedTool === 'water') {
+        this.waterPlot(index)
+        return
+      }
+
+      if (this.selectedTool === 'fertilize') {
+        this.fertilizePlot(index)
+        return
+      }
+
+      if (this.selectedTool === 'pest') {
+        this.cleanPlot(index)
+        return
+      }
+
+      if (this.selectedTool === 'guard') {
+        this.guardPlot(index)
+        return
+      }
+
+      if (!plot.crop) {
+        this.openShop(index)
+        return
+      }
+
+      if (plot.isMatured) {
+        this.harvestTargetIndex = index
+        this.showHarvestModal = true
+        return
+      }
+
+      if (plot.status) {
+        uni.showToast({ title: `这块地有${STATUS_META[plot.status].name}，先护理更划算`, icon: 'none' })
+        return
+      }
+
+      uni.showToast({ title: '作物生长中，切换浇水或施肥会更高效', icon: 'none' })
+    },
+
+    openShop(index) {
+      this.plantTargetIndex = index
+      this.showShopModal = true
+    },
+
+    closeShop() {
+      this.showShopModal = false
+      this.plantTargetIndex = -1
+    },
+
+    buySeed(seed) {
+      const targetIndex = this.plantTargetIndex
+      const plot = this.farmPlots[targetIndex]
+
+      if (!plot || plot.locked) {
+        uni.showToast({ title: '地块不可用', icon: 'none' })
+        return
+      }
+
+      if (plot.crop) {
+        uni.showToast({ title: '这块地已经播种了', icon: 'none' })
+        return
+      }
+
+      if (this.goldCount < seed.price) {
+        uni.showToast({ title: '金币不够，先收一轮成熟作物', icon: 'none' })
+        return
+      }
+
+      this.goldCount -= seed.price
+      this.farmPlots[targetIndex] = this.createPlot(targetIndex, {
+        locked: false,
+        crop: seed.id,
+        plantedAt: Date.now()
+      })
+
+      this.closeShop()
+      this.showPlotEffect(targetIndex, '已播种')
+      this.refreshDerivedState(true)
+      uni.showToast({ title: `${seed.name} 已播下`, icon: 'success' })
+    },
+
+    waterPlot(index) {
+      const plot = this.farmPlots[index]
+      if (!plot.crop) {
+        uni.showToast({ title: '先播种，再浇水', icon: 'none' })
+        return
+      }
+      if (plot.isMatured) {
+        uni.showToast({ title: '已经成熟，直接收成吧', icon: 'none' })
+        return
+      }
+
+      const seed = this.resolveSeed(plot.crop)
+      plot.plantedAt = Math.max(0, plot.plantedAt - seed.growthTime * 0.08)
+      if (plot.status === 'dry') {
+        plot.status = null
+      }
+      plot.statusUpdatedAt = Date.now()
+      this.showPlotEffect(index, '+8%', true)
+      this.refreshDerivedState(true)
+      uni.showToast({ title: '浇水完成，长势更好了', icon: 'success' })
+    },
+
+    fertilizePlot(index) {
+      const plot = this.farmPlots[index]
+      if (!plot.crop) {
+        uni.showToast({ title: '空地不需要施肥', icon: 'none' })
+        return
+      }
+      if (plot.isMatured) {
+        uni.showToast({ title: '这块地已经可以收了', icon: 'none' })
+        return
+      }
+
+      const seed = this.resolveSeed(plot.crop)
+      plot.plantedAt = Math.max(0, plot.plantedAt - seed.growthTime * 0.16)
+      plot.statusUpdatedAt = Date.now()
+      this.showPlotEffect(index, '+16%')
+      this.refreshDerivedState(true)
+      uni.showToast({ title: '施肥完成，成熟更快了', icon: 'success' })
+    },
+
+    cleanPlot(index) {
+      const plot = this.farmPlots[index]
+      if (!plot.crop) {
+        uni.showToast({ title: '空地很干净', icon: 'none' })
+        return
+      }
+
+      if (!plot.status) {
+        uni.showToast({ title: '这块地状态良好，不需要处理', icon: 'none' })
+        return
+      }
+
+      plot.status = null
+      plot.statusUpdatedAt = Date.now()
+      this.showPlotEffect(index, '已护理')
+      this.refreshDerivedState(true)
+      uni.showToast({ title: '地块已恢复健康状态', icon: 'success' })
+    },
+
+    guardPlot(index) {
+      const plot = this.farmPlots[index]
+      if (!plot.crop && !plot.locked) {
+        plot.guardUntil = Date.now() + 30 * 60 * 1000
+        plot.status = null
+        plot.statusUpdatedAt = Date.now()
+        this.showPlotEffect(index, '已防护')
+        this.refreshDerivedState(true)
+        uni.showToast({ title: '已为这块地加上防护', icon: 'success' })
+        return
+      }
+
+      if (plot.locked) {
+        uni.showToast({ title: '未解锁地块无法布防', icon: 'none' })
+        return
+      }
+
+      plot.guardUntil = Date.now() + 30 * 60 * 1000
+      plot.status = null
+      plot.statusUpdatedAt = Date.now()
+      this.showPlotEffect(index, '30分钟')
+      this.refreshDerivedState(true)
+      uni.showToast({ title: '防护已生效 30 分钟', icon: 'success' })
+    },
+
+    closeHarvestModal() {
+      this.showHarvestModal = false
+      this.harvestTargetIndex = -1
+    },
+
+    harvestWithAd() {
+      this.doHarvest(1, true)
+    },
+
+    harvestFree() {
+      this.doHarvest(0.3, false)
+    },
+
+    doHarvest(rate, withAd) {
+      const targetIndex = this.harvestTargetIndex
+      const plot = this.farmPlots[targetIndex]
+      if (!plot || !plot.crop) return
+
+      const seed = this.resolveSeed(plot.crop)
+      if (!seed) return
+
+      const yieldCount = Math.max(1, Math.floor(seed.yield * rate))
+      const goldReward = yieldCount * (withAd ? 4 : 2)
+      const expReward = Math.max(1, Math.floor(seed.exp * (withAd ? 1.3 : rate)))
+
+      const bag = { inventory: this.inventory }
+      addInventoryItem(bag, {
+        id: seed.id,
+        name: seed.name,
+        icon: seed.icon,
         source: 'farm'
-      })
-      
-      // 重置动物状态
-      this.animals[index].ready = false
-      this.animals[index].timeLeft = animal.produceTime
-      this.startAnimalTimer(index)
-      
-      this.saveFarmData()
-      
-      uni.showToast({ title: `收获了${animal.produceCount}个${animal.produce}`, icon: 'none' })
+      }, yieldCount)
+      this.inventory = bag.inventory
+
+      this.goldCount += goldReward
+      this.gainExp(expReward)
+
+      let rewardText = `获得 ${yieldCount} 个${seed.name}`
+      if (withAd) {
+        addZhNongZhi(this.harvestBonusZhNong, 'farm')
+        rewardText += `，并增加 ${this.harvestBonusZhNong} 助农值`
+      }
+
+      this.farmPlots[targetIndex] = this.createPlot(targetIndex, { locked: false })
+      this.persistUserData()
+      this.showPlotEffect(targetIndex, '收获')
+      this.closeHarvestModal()
+      uni.showToast({ title: rewardText, icon: 'none' })
     },
-    
-    /**
-     * 购买动物
-     * @param {object} animal - 动物类型
-     */
-    buyAnimal(animal) {
-      if (this.userData.gold < 50) {
-        uni.showToast({ title: '金币不足', icon: 'none' })
+
+    gainExp(amount) {
+      this.playerExp += amount
+      let levelUpCount = 0
+
+      while (this.playerExp >= this.expMax) {
+        this.playerExp -= this.expMax
+        this.playerLevel += 1
+        levelUpCount += 1
+        this.unlockPlot(2)
+      }
+
+      if (levelUpCount > 0) {
+        uni.showToast({ title: `升级到 Lv.${this.playerLevel}`, icon: 'success' })
+      }
+    },
+
+    unlockPlot(count = 1) {
+      let remaining = count
+      this.farmPlots = this.farmPlots.map(plot => {
+        if (remaining > 0 && plot.locked) {
+          remaining -= 1
+          return this.createPlot(plot.id, { locked: false })
+        }
+        return plot
+      })
+      this.unlockedCount = this.farmPlots.filter(plot => !plot.locked).length
+    },
+
+    openStorage() {
+      this.showStorageModal = true
+    },
+
+    closeStorage() {
+      this.showStorageModal = false
+    },
+
+    goToScene(scene, requiredLevel) {
+      if (this.playerLevel < requiredLevel) {
+        uni.showToast({ title: `等级不足，Lv.${requiredLevel} 后开放`, icon: 'none' })
         return
       }
-      
-      if (this.animals.length >= 5) {
-        uni.showToast({ title: '牧场已满', icon: 'none' })
-        return
+
+      const pageMap = {
+        farming: '/pages/farming/farming',
+        mining: '/pages/mining/mining',
+        fishing: '/pages/fishing/fishing'
       }
-      
-      this.userData.gold -= 50
-      this.animals.push({
-        ...animal,
-        ready: false,
-        timeLeft: animal.produceTime
-      })
-      
-      this.showAnimalModal = false
-      this.startAnimalTimer(this.animals.length - 1)
-      this.saveFarmData()
-      
-      uni.showToast({ title: `购买了${animal.name}`, icon: 'none' })
-    },
-    
-    /**
-     * 偷取好友作物
-     * @param {number} index - 好友索引
-     */
-    stealFromFriend(index) {
-      const friend = this.friends[index]
-      const stealAmount = getRandomInt(1, 3)
-      
-      this.userData.inventory.push({
-        id: Date.now(),
-        type: '偷来的作物',
-        icon: '🌾',
-        amount: stealAmount,
-        source: 'steal'
-      })
-      
-      friend.canSteal = false
-      friend.status = '已偷过'
-      
-      this.saveFarmData()
-      
-      uni.showToast({ title: `偷到了${stealAmount}个作物`, icon: 'none' })
-    },
-    
-    /**
-     * 保存农场数据到本地存储
-     */
-    saveFarmData() {
-      this.userData.farmLand = this.farmLand
-      this.userData.animals = this.animals
-      saveUserData(this.userData)
-    },
-    
-    /**
-     * 格式化时间（毫秒转分秒）
-     * @param {number} ms - 毫秒数
-     */
-    formatTime(ms) {
-      const seconds = Math.floor(ms / 1000)
-      const minutes = Math.floor(seconds / 60)
-      const secs = seconds % 60
-      return `${minutes}:${secs.toString().padStart(2, '0')}`
+      uni.navigateTo({ url: pageMap[scene] })
     }
   }
 }
 </script>
 
 <style lang="scss">
-.farm-container {
-  min-height: 100vh;
-  background: #f9faf3;
-  padding-bottom: 120rpx;
-}
+$green-dark: #3d6a2b;
+$green-main: #5a8f36;
+$green-light: #cfe99d;
+$green-soft: #eff8da;
+$sky-top: #8ecdf5;
+$sky-bottom: #f5fbff;
+$soil-top: #c98b4b;
+$soil-bottom: #8f5d30;
+$wood: #9a6d39;
+$wood-light: #dcb681;
+$warning: #ffcf6f;
 
-.farm-header {
-  background: linear-gradient(135deg, #3f6839 0%, #5a8a5a 100%);
-  padding: 60rpx 30rpx 20rpx;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.header-title {
-  font-size: 36rpx;
-  color: #fff;
-  font-weight: bold;
-}
-
-.header-stats {
-  display: flex;
-  gap: 20rpx;
-}
-
-.stat-item {
-  font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.farm-nav {
-  display: flex;
-  background: #fff;
-  padding: 10rpx 20rpx;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.05);
-}
-
-.nav-item {
-  flex: 1;
+.farm-page {
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 20rpx;
-  border-radius: 15rpx;
-  transition: all 0.3s;
-  
-  &.active {
-    background: rgba(63, 104, 57, 0.1);
-    
-    .nav-text {
-      color: #3f6839;
-      font-weight: bold;
-    }
-  }
-}
-
-.nav-icon {
-  font-size: 40rpx;
-  margin-bottom: 8rpx;
-}
-
-.nav-text {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.farm-content {
-  padding: 20rpx;
-}
-
-.land-section {
-  background: #fff;
-  border-radius: 20rpx;
-  padding: 20rpx;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.05);
-}
-
-.land-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20rpx;
-}
-
-.land-cell {
-  aspect-ratio: 1;
-  border-radius: 15rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+  background: linear-gradient(180deg, #edf7ff 0%, #e9f4dc 32%, #b5db86 100%);
   overflow: hidden;
-  
-  &.empty {
-    background: linear-gradient(135deg, #e8f0e8 0%, #d4e8d4 100%);
-    border: 2rpx dashed #3f6839;
-  }
-  
-  &.planted {
-    background: linear-gradient(135deg, #fff8e0 0%, #ffe8c0 100%);
-  }
-  
-  &.ready {
-    background: linear-gradient(135deg, #e8f8e0 0%, #d4e8c4 100%);
+}
+
+.farm-topbar {
+  padding: calc(var(--status-bar-height, 44px) + 16rpx) 24rpx 16rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 255, 243, 0.8) 100%);
+  box-shadow: 0 12rpx 28rpx rgba(63, 104, 57, 0.08);
+  z-index: 20;
+}
+
+.farm-tab-bar {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.farm-tab {
+  min-width: 168rpx;
+  padding: 16rpx 0;
+  border-radius: 999rpx;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.7);
+  color: #68804b;
+  font-size: 26rpx;
+  font-weight: 600;
+  border: 2rpx solid rgba(98, 145, 57, 0.08);
+
+  &.active {
+    background: linear-gradient(180deg, #8ed05a 0%, #5f972f 100%);
+    color: #ffffff;
+    box-shadow: 0 10rpx 18rpx rgba(80, 131, 43, 0.22);
   }
 }
 
-.crop-info {
+.farm-status-card {
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 251, 228, 0.96) 100%);
+  border: 2rpx solid rgba(150, 191, 104, 0.28);
+  box-shadow: 0 16rpx 32rpx rgba(74, 118, 38, 0.12);
+}
+
+.status-main,
+.status-meta,
+.resource-strip,
+.exp-text-row,
+.field-board-head,
+.toolbar-head,
+.modal-header,
+.seed-item,
+.seed-left,
+.seed-right,
+.storage-summary {
+  display: flex;
+  align-items: center;
+}
+
+.status-main,
+.field-board-head,
+.toolbar-head,
+.modal-header {
+  justify-content: space-between;
+}
+
+.status-title-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  padding: 15rpx;
+  gap: 6rpx;
 }
 
-.crop-icon {
-  font-size: 48rpx;
-  margin-bottom: 8rpx;
+.status-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #284510;
 }
 
-.crop-name {
+.status-subtitle,
+.field-subtitle,
+.exp-hint,
+.modal-subtitle {
   font-size: 22rpx;
-  color: #333;
+  color: #6f8460;
+}
+
+.status-bag-btn {
+  min-width: 132rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #7f532f 0%, #5d3818 100%);
+  color: #fff6e1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  box-shadow: inset 0 2rpx 0 rgba(255, 255, 255, 0.24);
+}
+
+.bag-btn-label,
+.bag-btn-count,
+.resource-value,
+.meta-value,
+.field-stat-num,
+.summary-num,
+.storage-summary-num {
+  font-weight: 700;
+}
+
+.bag-btn-label,
+.resource-name,
+.meta-label,
+.field-stat-label,
+.summary-label,
+.storage-summary-label {
+  font-size: 22rpx;
+}
+
+.status-meta,
+.resource-strip {
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.meta-pill {
+  flex: 1;
+  padding: 14rpx 16rpx;
+  border-radius: 20rpx;
+  background: rgba(221, 240, 185, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.meta-value {
+  color: #32520c;
+  font-size: 28rpx;
+}
+
+.meta-label,
+.resource-name,
+.field-stat-label,
+.summary-label,
+.storage-summary-label {
+  color: #68804b;
+}
+
+.resource-card {
+  flex: 1;
+  padding: 16rpx;
+  border-radius: 22rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+
+  &.gold {
+    background: linear-gradient(180deg, #fff1b8 0%, #ffd36f 100%);
+  }
+
+  &.diamond {
+    background: linear-gradient(180deg, #e7f8ff 0%, #b2e5ff 100%);
+  }
+
+  &.vitality {
+    background: linear-gradient(180deg, #eff9d4 0%, #cde797 100%);
+  }
+}
+
+.resource-value {
+  font-size: 30rpx;
+  color: #5d3f09;
+}
+
+.exp-panel {
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 24rpx;
+  background: rgba(239, 248, 218, 0.9);
+}
+
+.exp-text-row {
+  justify-content: space-between;
   margin-bottom: 10rpx;
 }
 
-.crop-progress {
-  width: 100%;
-  height: 8rpx;
-  background: #eee;
-  border-radius: 4rpx;
+.exp-title,
+.exp-value,
+.field-title,
+.toolbar-title,
+.modal-title,
+.harvest-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #29460c;
+}
+
+.exp-bar {
+  height: 22rpx;
+  border-radius: 999rpx;
   overflow: hidden;
+  background: rgba(77, 126, 33, 0.16);
 }
 
-.progress-bar {
+.exp-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3f6839 0%, #5a8a5a 100%);
-  transition: width 1s;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #82d85c 0%, #4b8b26 100%);
+  box-shadow: 0 4rpx 10rpx rgba(93, 151, 47, 0.3);
 }
 
-.ready-text {
-  font-size: 20rpx;
-  color: #3f6839;
-  font-weight: bold;
-  margin-top: 8rpx;
+.farm-main {
+  flex: 1;
 }
 
-.empty-land {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.farm-scene {
+  position: relative;
+  min-height: 100%;
 }
 
-.empty-icon {
-  font-size: 40rpx;
-  opacity: 0.5;
-}
-
-.empty-text {
-  font-size: 22rpx;
-  color: #999;
-}
-
-.modal-overlay {
-  position: fixed;
+.scene-sky {
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
+  height: 320rpx;
+  background: linear-gradient(180deg, $sky-top 0%, #b9e2ff 46%, $sky-bottom 100%);
+  overflow: hidden;
+}
+
+.sun-halo {
+  position: absolute;
+  top: 36rpx;
+  right: 44rpx;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 174, 0.95) 0%, rgba(255, 224, 118, 0.5) 45%, rgba(255, 224, 118, 0) 72%);
+}
+
+.cloud,
+.cloud::before,
+.cloud::after,
+.smoke {
+  position: absolute;
+  border-radius: 999rpx;
+}
+
+.cloud {
+  height: 34rpx;
+  background: rgba(255, 255, 255, 0.92);
+  animation: cloudMove 18s linear infinite;
+
+  &::before,
+  &::after {
+    content: '';
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  &::before {
+    width: 44rpx;
+    height: 44rpx;
+    left: 18rpx;
+    top: -12rpx;
+  }
+
+  &::after {
+    width: 54rpx;
+    height: 54rpx;
+    right: 18rpx;
+    top: -16rpx;
+  }
+}
+
+.cloud-a {
+  width: 120rpx;
+  top: 58rpx;
+  left: 52rpx;
+}
+
+.cloud-b {
+  width: 150rpx;
+  top: 112rpx;
+  right: 140rpx;
+  animation-duration: 22s;
+}
+
+.cloud-c {
+  width: 102rpx;
+  top: 148rpx;
+  right: 36rpx;
+  animation-duration: 26s;
+}
+
+.bird,
+.bird::before {
+  position: absolute;
+  width: 22rpx;
+  height: 10rpx;
+  border-top: 3rpx solid rgba(55, 92, 124, 0.56);
+  border-radius: 50%;
+}
+
+.bird::before {
+  content: '';
+  left: 18rpx;
+  top: -3rpx;
+}
+
+.bird-a {
+  top: 70rpx;
+  left: 260rpx;
+}
+
+.bird-b {
+  top: 130rpx;
+  left: 340rpx;
+}
+
+.scene-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 214rpx;
+  height: 180rpx;
+}
+
+.hill {
+  position: absolute;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50% 50% 0 0;
+}
+
+.hill-back {
+  left: -8%;
+  width: 56%;
+  height: 110rpx;
+  background: #7ebc87;
+}
+
+.hill-middle {
+  left: 28%;
+  width: 48%;
+  height: 138rpx;
+  background: #6fac6f;
+}
+
+.hill-front {
+  right: -8%;
+  width: 52%;
+  height: 120rpx;
+  background: #5a9b57;
+}
+
+.scene-yard {
+  position: relative;
+  padding-top: 208rpx;
+  height: 380rpx;
+  background: linear-gradient(180deg, rgba(184, 222, 146, 0) 0%, #a0d074 38%, #7fbc51 100%);
+}
+
+.farmhouse {
+  position: absolute;
+  top: 126rpx;
+  right: 56rpx;
+  width: 172rpx;
+  height: 156rpx;
+}
+
+.farmhouse-roof {
+  position: absolute;
+  top: 0;
+  left: 10rpx;
+  width: 150rpx;
+  height: 68rpx;
+  background: linear-gradient(180deg, #cd5b38 0%, #93331c 100%);
+  border-radius: 18rpx 18rpx 8rpx 8rpx;
+  transform: skewX(-10deg);
+}
+
+.farmhouse-body {
+  position: absolute;
+  left: 22rpx;
+  bottom: 0;
+  width: 132rpx;
+  height: 104rpx;
+  background: linear-gradient(180deg, #fff5d7 0%, #f5d9a7 100%);
+  border-radius: 12rpx;
+  box-shadow: inset 0 -10rpx 0 rgba(211, 164, 91, 0.28);
+}
+
+.farmhouse-door,
+.farmhouse-window,
+.farmhouse-chimney {
+  position: absolute;
+}
+
+.farmhouse-door {
+  bottom: 0;
+  left: 74rpx;
+  width: 30rpx;
+  height: 54rpx;
+  background: #8b5526;
+  border-radius: 10rpx 10rpx 0 0;
+}
+
+.farmhouse-window {
+  top: 80rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 8rpx;
+  background: #83c8f4;
+
+  &.left {
+    left: 48rpx;
+  }
+
+  &.right {
+    right: 40rpx;
+  }
+}
+
+.farmhouse-chimney {
+  top: 8rpx;
+  right: 26rpx;
+  width: 18rpx;
+  height: 36rpx;
+  border-radius: 6rpx;
+  background: #f6d2a9;
+}
+
+.smoke {
+  width: 18rpx;
+  height: 18rpx;
+  background: rgba(255, 255, 255, 0.72);
+  animation: smokeUp 3s ease-in-out infinite;
+}
+
+.smoke-a {
+  top: -18rpx;
+  right: 20rpx;
+}
+
+.smoke-b {
+  top: -4rpx;
+  right: 2rpx;
+  animation-delay: 1.2s;
+}
+
+.pond-wrap {
+  position: absolute;
+  top: 188rpx;
+  left: 34rpx;
+  width: 170rpx;
+  height: 96rpx;
+}
+
+.pond-water {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #d8fbff 0%, #64c8ef 46%, #368ec8 100%);
+  transform: rotate(-8deg);
+  box-shadow: 0 8rpx 24rpx rgba(37, 117, 165, 0.22);
+}
+
+.pond-shine {
+  position: absolute;
+  top: 18rpx;
+  left: 42rpx;
+  width: 72rpx;
+  height: 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.46);
+  transform: rotate(-10deg);
+}
+
+.tree-group {
+  position: absolute;
+  top: 130rpx;
+  left: 200rpx;
+  display: flex;
+  gap: 18rpx;
+}
+
+.tree {
+  position: relative;
+  width: 54rpx;
+  height: 120rpx;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+  }
+
+  &::before {
+    left: 18rpx;
+    bottom: 0;
+    width: 16rpx;
+    height: 44rpx;
+    border-radius: 10rpx;
+    background: #7e552e;
+  }
+
+  &::after {
+    left: 0;
+    top: 0;
+    width: 54rpx;
+    height: 68rpx;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #dff7b3 0%, #8ad15c 52%, #4d8d2b 100%);
+    box-shadow: 0 8rpx 18rpx rgba(63, 104, 57, 0.16);
+  }
+}
+
+.tree-b {
+  transform: translateY(14rpx) scale(0.92);
+}
+
+.tree-c {
+  transform: scale(1.08);
+}
+
+.field-board {
+  position: relative;
+  z-index: 2;
+  margin: 0 20rpx;
+  margin-top: -28rpx;
+  padding: 28rpx 20rpx 24rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(247, 254, 233, 0.9) 100%);
+  border: 2rpx solid rgba(163, 203, 107, 0.3);
+  box-shadow: 0 18rpx 34rpx rgba(74, 118, 38, 0.14);
+}
+
+.field-stats {
+  display: flex;
+  gap: 12rpx;
+}
+
+.field-stat-item,
+.summary-card,
+.storage-summary-item {
+  padding: 14rpx 16rpx;
+  border-radius: 20rpx;
+  background: rgba(225, 243, 195, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  align-items: center;
+}
+
+.field-stat-num,
+.summary-num,
+.storage-summary-num {
+  color: #2d5009;
+  font-size: 28rpx;
+}
+
+.plot-rows {
+  margin-top: 26rpx;
+}
+
+.plot-row {
+  display: flex;
+  justify-content: center;
+  gap: 14rpx;
+  margin-bottom: 14rpx;
+
+  &.row-0 { transform: scale(0.88); }
+  &.row-1 { transform: scale(0.92); }
+  &.row-2 { transform: scale(0.96); }
+  &.row-4 { transform: scale(1.03); }
+  &.row-5 { transform: scale(1.06); }
+}
+
+.plot-cell {
+  position: relative;
+  width: 150rpx;
+  height: 118rpx;
+  border-radius: 30rpx;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+  &:active {
+    transform: translateY(2rpx) scale(0.98);
+  }
+
+  &.warning {
+    animation: warningPulse 1.8s ease-in-out infinite;
+  }
+}
+
+.plot-shadow,
+.plot-base,
+.plot-ridge,
+.plot-empty-ring,
+.crop-progress-track,
+.crop-glow-ring,
+.water-ring,
+.water-ring::before,
+.water-ring::after {
+  position: absolute;
+}
+
+.plot-shadow {
+  left: 18rpx;
+  right: 18rpx;
+  bottom: 10rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: rgba(43, 75, 20, 0.2);
+  filter: blur(6rpx);
+}
+
+.plot-base {
+  inset: 10rpx 8rpx 18rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(180deg, $soil-top 0%, $soil-bottom 100%);
+  box-shadow:
+    inset 0 10rpx 0 rgba(255, 214, 153, 0.28),
+    inset 0 -14rpx 0 rgba(100, 53, 18, 0.22),
+    0 10rpx 22rpx rgba(95, 55, 21, 0.22);
+}
+
+.plot-ridge {
+  left: 28rpx;
+  right: 28rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 228, 188, 0.22);
+
+  &.ridge-a {
+    top: 32rpx;
+  }
+
+  &.ridge-b {
+    top: 54rpx;
+  }
+}
+
+.plot-lock-mask {
+  position: absolute;
+  inset: 10rpx 8rpx 18rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(180deg, rgba(121, 141, 109, 0.9) 0%, rgba(86, 104, 73, 0.92) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.lock-desc {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.plot-content {
+  position: absolute;
+  inset: 10rpx 8rpx 18rpx;
+  border-radius: 30rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 40rpx;
 }
 
-.modal-content {
-  background: #fff;
-  border-radius: 20rpx;
-  width: 100%;
-  max-width: 600rpx;
-  padding: 30rpx;
-}
-
-.modal-title {
-  display: block;
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #333;
+.plot-index,
+.plot-status-badge,
+.plot-guard-badge,
+.crop-name,
+.crop-timer,
+.plot-empty-title,
+.plot-empty-desc,
+.plot-effect-pop,
+.entrance-title,
+.entrance-desc,
+.harvest-btn-tag,
+.harvest-btn-title,
+.harvest-btn-desc,
+.seed-name,
+.seed-desc,
+.seed-price,
+.seed-exp,
+.inventory-name,
+.inventory-count,
+.empty-state-title,
+.empty-state-desc {
   text-align: center;
-  margin-bottom: 20rpx;
 }
 
-.crop-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15rpx;
+.plot-index {
+  position: absolute;
+  top: 10rpx;
+  left: 14rpx;
+  font-size: 18rpx;
+  color: rgba(255, 250, 240, 0.9);
 }
 
-.crop-item {
-  background: #f9faf3;
-  border-radius: 15rpx;
-  padding: 20rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  
-  &:active {
-    background: #e8f0e8;
-  }
-}
-
-.crop-icon-lg {
-  font-size: 56rpx;
-  margin-bottom: 10rpx;
-}
-
-.crop-info-text {
-  font-size: 22rpx;
-  color: #666;
-  margin-bottom: 5rpx;
-}
-
-.crop-yield {
-  font-size: 22rpx;
-  color: #3f6839;
-}
-
-.animal-section {
-  background: #fff;
-  border-radius: 20rpx;
-  padding: 20rpx;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.05);
-}
-
-.animal-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15rpx;
-}
-
-.animal-card {
-  background: linear-gradient(135deg, #fff8e0 0%, #ffe8c0 100%);
-  border-radius: 15rpx;
-  padding: 20rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.animal-icon {
-  font-size: 56rpx;
-  margin-bottom: 10rpx;
-}
-
-.animal-info {
-  text-align: center;
-  margin-bottom: 10rpx;
-}
-
-.animal-name {
-  display: block;
-  font-size: 26rpx;
-  color: #333;
-  font-weight: bold;
-}
-
-.animal-product {
-  font-size: 22rpx;
-  color: #666;
-}
-
-.animal-timer {
-  font-size: 24rpx;
-  color: #7d562d;
-  font-weight: bold;
-}
-
-.harvest-btn {
-  background: #3f6839;
-  color: #fff;
-  padding: 10rpx 30rpx;
-  border-radius: 20rpx;
-  font-size: 24rpx;
-}
-
-.add-animal {
-  background: #f9faf3;
-  border: 2rpx dashed #3f6839;
-  border-radius: 15rpx;
-  padding: 30rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 15rpx;
-  
-  &:active {
-    background: #e8f0e8;
-  }
-}
-
-.add-icon {
-  font-size: 48rpx;
-  color: #3f6839;
-}
-
-.add-text {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.animal-list-modal {
-  display: flex;
-  flex-direction: column;
-  gap: 15rpx;
-}
-
-.animal-item {
-  background: #f9faf3;
-  border-radius: 15rpx;
-  padding: 20rpx;
-  display: flex;
-  align-items: center;
-  
-  &:active {
-    background: #e8f0e8;
-  }
-}
-
-.animal-icon-lg {
-  font-size: 56rpx;
-  margin-right: 20rpx;
-}
-
-.friend-section {
-  background: #fff;
-  border-radius: 20rpx;
-  padding: 20rpx;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.05);
-}
-
-.friend-list {
-  display: flex;
-  flex-direction: column;
-  gap: 15rpx;
-}
-
-.friend-card {
-  display: flex;
-  align-items: center;
-  padding: 20rpx;
-  background: #f9faf3;
-  border-radius: 15rpx;
-}
-
-.friend-avatar {
-  width: 80rpx;
-  height: 80rpx;
-  background: rgba(63, 104, 57, 0.1);
+.plot-status-badge,
+.plot-guard-badge {
+  position: absolute;
+  top: 10rpx;
+  right: 12rpx;
+  min-width: 38rpx;
+  height: 38rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 40rpx;
-  margin-right: 20rpx;
+  font-size: 20rpx;
+  font-weight: 700;
 }
 
-.friend-info {
+.plot-status-badge {
+  background: linear-gradient(180deg, #ffd97f 0%, #ffb92f 100%);
+  color: #734800;
+}
+
+.plot-guard-badge {
+  right: 54rpx;
+  background: linear-gradient(180deg, #dff2ff 0%, #7fbcff 100%);
+  color: #154a82;
+}
+
+.plot-empty,
+.crop-stack,
+.harvest-crop-display,
+.harvest-crop-info,
+.harvest-actions,
+.shop-balance,
+.seed-info,
+.inventory-grid,
+.inventory-item,
+.empty-state {
+  display: flex;
+}
+
+.plot-empty,
+.crop-stack,
+.harvest-crop-info,
+.harvest-actions,
+.seed-info,
+.inventory-item,
+.empty-state {
+  flex-direction: column;
+}
+
+.plot-empty {
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.plot-empty-ring {
+  width: 56rpx;
+  height: 56rpx;
+  border: 4rpx dashed rgba(255, 242, 207, 0.72);
+  border-radius: 50%;
+  top: 18rpx;
+}
+
+.plot-empty-title {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #fff7e4;
+}
+
+.plot-empty-desc {
+  font-size: 20rpx;
+  color: rgba(255, 247, 228, 0.7);
+}
+
+.crop-stack {
+  position: relative;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+
+.crop-shadow-ellipse {
+  position: absolute;
+  bottom: 26rpx;
+  width: 70rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: rgba(26, 54, 10, 0.2);
+  filter: blur(4rpx);
+}
+
+.crop-sprite {
+  position: relative;
+  z-index: 2;
+  font-size: 54rpx;
+  animation: cropFloat 2.6s ease-in-out infinite;
+
+  &.matured {
+    font-size: 58rpx;
+    animation-duration: 1.6s;
+  }
+
+  &.warning {
+    animation-duration: 1.2s;
+  }
+}
+
+.crop-name {
+  position: relative;
+  z-index: 2;
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  color: #fff9f0;
+  font-weight: 600;
+}
+
+.crop-progress-track {
+  left: 18rpx;
+  right: 18rpx;
+  bottom: 22rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  overflow: hidden;
+  background: rgba(255, 248, 232, 0.26);
+}
+
+.crop-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #b6f869 0%, #65c12f 100%);
+
+  &.matured {
+    background: linear-gradient(90deg, #ffe98a 0%, #ffbe29 100%);
+  }
+}
+
+.crop-timer {
+  position: absolute;
+  bottom: 8rpx;
+  left: 0;
+  right: 0;
+  font-size: 18rpx;
+  color: rgba(255, 250, 240, 0.86);
+}
+
+.crop-glow-ring {
+  width: 92rpx;
+  height: 92rpx;
+  top: 10rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 233, 129, 0.7);
+  box-shadow: 0 0 18rpx rgba(255, 223, 93, 0.5);
+}
+
+.water-ring {
+  inset: 18rpx;
+  border-radius: 50%;
+  border: 3rpx solid rgba(134, 214, 255, 0.54);
+  animation: ripple 1.1s ease-out forwards;
+
+  &.water-ring-b {
+    animation-delay: 0.18s;
+  }
+}
+
+.plot-effect-pop {
+  position: absolute;
+  top: 28rpx;
+  left: 0;
+  right: 0;
+  font-size: 22rpx;
+  color: #fff4d1;
+  font-weight: 700;
+  animation: effectUp 0.9s ease forwards;
+}
+
+.scene-entrances,
+.farm-summary,
+.toolbar-actions,
+.shop-balance,
+.storage-summary,
+.inventory-grid {
+  display: flex;
+  gap: 14rpx;
+}
+
+.scene-entrances,
+.farm-summary {
+  position: relative;
+  z-index: 2;
+  margin: 18rpx 20rpx 0;
+}
+
+.entrance-sign {
+  flex: 1;
+  padding: 20rpx 16rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(180deg, $wood-light 0%, $wood 100%);
+  box-shadow:
+    inset 0 8rpx 0 rgba(255, 241, 214, 0.3),
+    0 12rpx 20rpx rgba(91, 57, 26, 0.18);
+  border: 2rpx solid rgba(111, 67, 27, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+
+  &.locked {
+    opacity: 0.56;
+  }
+}
+
+.entrance-icon {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #5f3915;
+}
+
+.entrance-title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #4d2d0e;
+}
+
+.entrance-desc {
+  font-size: 20rpx;
+  color: rgba(77, 45, 14, 0.7);
+}
+
+.summary-card,
+.storage-summary-item {
   flex: 1;
 }
 
-.friend-name {
+.farm-toolbar {
+  padding: 20rpx 20rpx calc(20rpx + env(safe-area-inset-bottom, 0));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 252, 232, 0.96) 100%);
+  border-top: 2rpx solid rgba(140, 178, 89, 0.2);
+  box-shadow: 0 -12rpx 28rpx rgba(74, 118, 38, 0.12);
+  z-index: 10;
+}
+
+.toolbar-tip {
   display: block;
-  font-size: 28rpx;
-  color: #333;
-  font-weight: bold;
-}
-
-.friend-status {
+  margin-top: 6rpx;
   font-size: 22rpx;
-  color: #666;
+  color: #72855e;
 }
 
-.friend-action {
-  margin-left: 20rpx;
-}
-
-.steal-btn {
-  background: #ff6b6b;
-  color: #fff;
-  padding: 10rpx 25rpx;
-  border-radius: 20rpx;
+.toolbar-current {
+  min-width: 132rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 22rpx;
+  background: rgba(225, 243, 195, 0.8);
+  text-align: center;
   font-size: 24rpx;
+  font-weight: 700;
+  color: #2f500c;
 }
 
-.no-steal {
+.toolbar-actions {
+  margin-top: 18rpx;
+  justify-content: space-between;
+}
+
+.tool-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 12rpx 8rpx;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(239, 248, 218, 0.72);
+  transition: transform 0.18s ease, background 0.18s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &.active {
+    background: linear-gradient(180deg, #8ed05a 0%, #5f972f 100%);
+    box-shadow: 0 10rpx 16rpx rgba(80, 131, 43, 0.18);
+
+    .tool-icon-wrap {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .tool-label {
+      color: #ffffff;
+      font-weight: 700;
+    }
+  }
+}
+
+.tool-icon-wrap {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 18rpx;
+  background: rgba(132, 187, 73, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #46701f;
+}
+
+.tool-icon {
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.tool-label {
+  font-size: 22rpx;
+  color: #58703b;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(19, 36, 7, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+}
+
+.harvest-modal,
+.shop-modal,
+.storage-modal {
+  width: 680rpx;
+  max-height: 78vh;
+  border-radius: 30rpx;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fde9 100%);
+  box-shadow: 0 22rpx 50rpx rgba(26, 42, 8, 0.24);
+}
+
+.harvest-modal {
+  padding: 26rpx 24rpx 28rpx;
+}
+
+.harvest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.harvest-close,
+.modal-close {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: rgba(95, 151, 47, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  color: #4d7b22;
+}
+
+.harvest-main {
+  margin-top: 24rpx;
+}
+
+.harvest-crop-display {
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx;
+  border-radius: 24rpx;
+  background: rgba(232, 248, 205, 0.88);
+}
+
+.harvest-crop-icon {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64rpx;
+}
+
+.harvest-crop-info {
+  flex: 1;
+  gap: 8rpx;
+}
+
+.harvest-crop-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #29460c;
+}
+
+.harvest-crop-desc {
+  font-size: 22rpx;
+  color: #6e845e;
+}
+
+.harvest-actions {
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.harvest-btn {
+  padding: 22rpx 18rpx;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+
+  &.ad {
+    background: linear-gradient(180deg, #89d457 0%, #5f972f 100%);
+    color: #ffffff;
+  }
+
+  &.free {
+    background: rgba(239, 248, 218, 0.96);
+  }
+}
+
+.harvest-btn-tag {
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.8);
+
+  &.light {
+    color: #5c742e;
+  }
+}
+
+.harvest-btn-title {
+  font-size: 28rpx;
+  font-weight: 700;
+
+  .free & {
+    color: #29460c;
+  }
+}
+
+.harvest-btn-desc {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.82);
+
+  .free & {
+    color: #6e845e;
+  }
+}
+
+.modal-header {
+  padding: 24rpx;
+  border-bottom: 2rpx solid rgba(138, 184, 83, 0.14);
+}
+
+.modal-body {
+  max-height: 58vh;
+  padding: 18rpx 20rpx 24rpx;
+}
+
+.shop-balance {
+  justify-content: space-between;
+  padding: 18rpx 20rpx;
+  border-radius: 22rpx;
+  background: rgba(232, 248, 205, 0.88);
+  margin-bottom: 18rpx;
+}
+
+.shop-balance-label {
+  font-size: 22rpx;
+  color: #68804b;
+}
+
+.shop-balance-value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #5c3c0b;
+}
+
+.seed-item {
+  justify-content: space-between;
+  padding: 18rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2rpx solid rgba(150, 191, 104, 0.18);
+  box-shadow: 0 10rpx 20rpx rgba(74, 118, 38, 0.06);
+  margin-bottom: 14rpx;
+}
+
+.seed-left {
+  gap: 16rpx;
+  flex: 1;
+}
+
+.seed-icon-wrap,
+.inventory-icon-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 22rpx;
+  background: rgba(232, 248, 205, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seed-icon {
+  font-size: 40rpx;
+}
+
+.seed-info {
+  justify-content: center;
+  gap: 6rpx;
+}
+
+.seed-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #29460c;
+}
+
+.seed-desc,
+.seed-exp {
+  font-size: 22rpx;
+  color: #72855e;
+}
+
+.seed-right {
+  flex-direction: column;
+  gap: 6rpx;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.seed-price {
   font-size: 24rpx;
-  color: #999;
+  font-weight: 700;
+  color: #7a4d13;
 }
 
-.bottom-space {
-  height: 20rpx;
+.storage-summary {
+  margin-bottom: 18rpx;
+}
+
+.empty-state {
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  min-height: 260rpx;
+  padding: 20rpx;
+}
+
+.empty-state-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #29460c;
+}
+
+.empty-state-desc {
+  font-size: 22rpx;
+  color: #6e845e;
+}
+
+.inventory-grid {
+  flex-wrap: wrap;
+}
+
+.inventory-item {
+  width: calc(33.333% - 10rpx);
+  padding: 18rpx 10rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2rpx solid rgba(150, 191, 104, 0.16);
+  align-items: center;
+  gap: 10rpx;
+}
+
+.inventory-icon {
+  font-size: 40rpx;
+}
+
+.inventory-name {
+  font-size: 22rpx;
+  color: #355711;
+}
+
+.inventory-count {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #5f972f;
+}
+
+.bottom-padding {
+  height: 140rpx;
+}
+
+@keyframes cloudMove {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(18rpx); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes smokeUp {
+  0% { transform: translateY(0) scale(0.7); opacity: 0.6; }
+  100% { transform: translateY(-38rpx) scale(1.8); opacity: 0; }
+}
+
+@keyframes cropFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6rpx); }
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.65); opacity: 0.7; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+
+@keyframes effectUp {
+  0% { transform: translateY(8rpx); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-18rpx); opacity: 0; }
+}
+
+@keyframes warningPulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2rpx); }
 }
 </style>

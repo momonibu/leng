@@ -1,89 +1,81 @@
 <script>
-/**
- * App.vue - 应用入口文件
- * 管理应用全局生命周期和样式
- */
+import { unlockZhNongZhi } from '@/utils/index.js'
+
 export default {
-  /**
-   * 应用启动时触发
-   * 初始化用户数据、检查登录状态等
-   */
   onLaunch: function() {
-    console.log('App Launch')
     this.initUserData()
+    this.checkUpdate()
   },
-  
-  /**
-   * 应用显示时触发
-   * 可用于刷新数据等操作
-   */
+
   onShow: function() {
-    console.log('App Show')
+    const unlocked = unlockZhNongZhi()
+    if (unlocked > 0) {
+      uni.showToast({ title: `${unlocked} 助农值已解冻`, icon: 'none' })
+    }
   },
-  
-  /**
-   * 应用隐藏时触发
-   */
-  onHide: function() {
-    console.log('App Hide')
-  },
-  
-  /**
-   * 初始化用户数据
-   * 如果本地存储中没有用户数据，则创建默认数据
-   */
-  initUserData() {
-    const userData = uni.getStorageSync('userData')
-    if (!userData) {
-      const defaultData = {
-        zhNongZhi: 0,           // 可用助农值
-        frozenZhNongZhi: 0,     // 冻结中助农值
-        frozenDetails: [],       // 冻结明细
-        gold: 0,                // 金币数量
-        level: 1,               // 用户等级
-        exp: 0,                 // 经验值
-        inventory: [],          // 背包物品
-        farmLand: [],           // 农田数据
-        animals: [],            // 动物数据
-        harvestCount: 0,        // 收获次数
-        adCount: 0,             // 广告完成总数
-        todayAdCount: 0,        // 今日广告完成数
-        inviteCount: 0,         // 邀请人数
-        totalInviteReward: 0    // 邀请奖励总额
+
+  onHide: function() {},
+
+  methods: {
+    initUserData() {
+      const userData = uni.getStorageSync('userData')
+      if (!userData) {
+        const defaultData = {
+          zhNongZhi: 0,
+          frozenZhNongZhi: 0,
+          frozenDetails: [],
+          gold: 0,
+          level: 1,
+          exp: 0,
+          inventory: [],
+          farmLand: [],
+          animals: [],
+          harvestCount: 0,
+          adCount: 0,
+          todayAdCount: 0,
+          inviteCount: 0,
+          totalInviteReward: 0
+        }
+        uni.setStorageSync('userData', defaultData)
       }
-      uni.setStorageSync('userData', defaultData)
+    },
+
+    checkUpdate() {
+      if (uni.getUpdateManager) {
+        const updateManager = uni.getUpdateManager()
+        updateManager.onUpdateReady(() => {
+          uni.showModal({
+            title: '更新提示',
+            content: '新版本已准备好，是否重启应用？',
+            success: (res) => {
+              if (res.confirm) updateManager.applyUpdate()
+            }
+          })
+        })
+      }
     }
   }
 }
 </script>
 
-<style>
+<style lang="scss">
 /**
  * 全局样式配置
  * 定义页面基础样式和字体设置
  */
 page {
-  /* 页面背景色 - 淡绿色系，符合农场主题 */
-  background-color: #f5f6f0;
-  /* 字体设置 - 使用系统字体，保证跨平台兼容性 */
+  background-color: #f9faf3;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  /* 默认字体大小 */
   font-size: 28rpx;
-  /* 行高 */
   line-height: 1.5;
 }
 
-/**
- * 通用容器样式
- */
 .container {
   min-height: 100vh;
-  background-color: #f5f6f0;
+  background-color: #f9faf3;
 }
 
-/**
- * 通用按钮样式
- */
+/* 按钮 */
 .btn {
   display: flex;
   align-items: center;
@@ -92,8 +84,8 @@ page {
   padding: 20rpx 40rpx;
   font-size: 28rpx;
   font-weight: bold;
-  transition: all 0.3s ease;
-  
+  transition: all 0.1s ease;
+
   &:active {
     opacity: 0.85;
     transform: scale(0.98);
@@ -111,33 +103,68 @@ page {
   border: 2rpx solid rgba(63, 104, 57, 0.2);
 }
 
-/**
- * 通用卡片样式
- */
+/* 卡片 */
 .card {
   background: #fff;
   border-radius: 20rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
 }
 
-/**
- * 通用文本样式
- */
-.text-primary {
-  color: #3f6839;
+/* 文本 */
+.text-primary { color: #3f6839; }
+.text-secondary { color: #666; }
+.text-muted { color: #999; }
+
+/* 通用空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 40rpx;
 }
 
-.text-secondary {
-  color: #666;
+.empty-state-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+  opacity: 0.6;
 }
 
-.text-muted {
+.empty-state-text {
+  font-size: 28rpx;
   color: #999;
 }
 
-/**
- * 清除浮动
- */
+.empty-state-hint {
+  font-size: 24rpx;
+  color: #bbb;
+  margin-top: 10rpx;
+}
+
+/* 骨架屏 */
+.skeleton {
+  background: linear-gradient(90deg, #e8e9e2 25%, #f3f4ed 50%, #e8e9e2 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+  border-radius: 8rpx;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* 通用页面过渡 */
+.page-fade-in {
+  animation: pageFadeIn 0.25s ease;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(10rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 清除浮动 */
 .clearfix::after {
   content: '';
   display: table;

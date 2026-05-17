@@ -6,11 +6,12 @@
       </view>
       <text class="header-title">🌱 种地</text>
       <view class="header-right">
-        <text>💰 {{ userData.gold }}</text>
+        <text>💰 {{ userData.gold || 0 }}</text>
       </view>
     </view>
 
-    <view class="farming-content">
+    <scroll-view class="farming-content" scroll-y>
+
       <view class="crop-select-section">
         <text class="section-title">选择作物</text>
         <view class="crop-grid">
@@ -63,7 +64,7 @@
           <text class="tip">🎁 看广告收成产量更高</text>
         </view>
       </view>
-    </view>
+    </scroll-view>
 
     <view v-if="showHarvestModal" class="harvest-modal">
       <view class="harvest-content">
@@ -89,7 +90,7 @@
 </template>
 
 <script>
-import { getUserData, saveUserData, cropTypes, addZhNongZhi } from '@/utils/index.js'
+import { getUserData, saveUserData, cropTypes, addZhNongZhi, addInventoryItem } from '@/utils/index.js'
 
 export default {
   data() {
@@ -145,15 +146,12 @@ export default {
       }, 1500)
     },
     normalHarvest() {
-      for (let i = 0; i < this.lastHarvest.amount; i++) {
-        this.userData.inventory.push({
-          id: Date.now() + i,
-          type: this.lastHarvest.crop.name,
-          icon: this.lastHarvest.crop.icon,
-          amount: 1,
-          source: 'farm'
-        })
-      }
+      addInventoryItem(this.userData, {
+        id: this.lastHarvest.crop.id,
+        name: this.lastHarvest.crop.name,
+        icon: this.lastHarvest.crop.icon,
+        source: 'farm'
+      }, this.lastHarvest.amount)
       
       this.userData.exp += this.lastHarvest.crop.exp * this.plantQty
       this.checkLevelUp()

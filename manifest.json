@@ -53,9 +53,13 @@
         "appid" : "wx929c2c1e4c4f62f0",
         "setting" : {
             "urlCheck" : false,
-            "minified" : true
+            "minified" : true,
+            "es6" : true,
+            "postcss" : true
         },
-        "usingComponents" : true
+        "usingComponents" : true,
+        "requiredPrivateInfos" : [],
+        "permission" : {}
     },
     "mp-alipay" : {
         "usingComponents" : true

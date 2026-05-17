@@ -71,7 +71,14 @@
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "乐耕有道农场",
 		"navigationBarBackgroundColor": "#f9faf3",
-		"backgroundColor": "#f9faf3"
+		"backgroundColor": "#f9faf3",
+		"backgroundTextStyle": "dark"
+	},
+	"preloadRule": {
+		"pages/index/index": {
+			"network": "all",
+			"packages": []
+		}
 	},
 	"tabBar": {
 		"color": "#42493f",
