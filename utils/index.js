@@ -191,7 +191,7 @@ export const getDefaultUserData = () => ({
   zhNongZhi: 0,
   frozenZhNongZhi: 0,
   frozenDetails: [],
-  gold: 0,
+  gold: 300,
   diamond: 100,
   level: 1,
   exp: 0,

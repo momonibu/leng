@@ -1,105 +1,121 @@
 <template>
   <view class="task-container page-fade-in">
-    <!-- 顶部导航栏 -->
     <view class="task-header">
-      <view class="header-left">
-        <text class="header-title">📺 任务大厅</text>
-      </view>
-      <view class="header-right">
-        <view class="ad-count">
-          <text class="count-num">{{ todayAdCount }}</text>
-          <text class="count-label">今日完成</text>
-        </view>
-      </view>
+      <text class="header-title">助农中心</text>
+      <text class="header-subtitle">用游戏收成与碎片任务，兑换真实农产品</text>
     </view>
 
-    <!-- 统计卡片 -->
-    <view class="stats-section">
-      <view class="stats-card">
-        <view class="stat-item">
-          <text class="stat-value">{{ userData.adCount || 0 }}</text>
-          <text class="stat-label">累计完成</text>
+    <scroll-view class="aid-content" scroll-y :show-scrollbar="false">
+      <view class="asset-overview-card">
+        <view class="overview-row primary">
+          <view>
+            <text class="overview-label">助农值</text>
+            <text class="overview-desc">可兑换、可抵扣、可缴费</text>
+          </view>
+          <text class="overview-value">{{ availableZhNongZhi }}</text>
         </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-value">{{ availableZhNongZhi }}</text>
-          <text class="stat-label">可用助农值</text>
-        </view>
-        <view class="stat-divider"></view>
-        <view class="stat-item">
-          <text class="stat-value">{{ frozenZhNongZhi }}</text>
-          <text class="stat-label">冻结中</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 快速任务 -->
-    <view class="quick-task-section">
-      <view class="section-header">
-        <text class="section-title">⚡ 快速任务</text>
-        <text class="section-desc">观看广告快速获取助农值</text>
-      </view>
-      <view class="quick-task-card" @click="startQuickTask">
-        <view class="task-info">
-          <view class="task-icon">📺</view>
-          <view class="task-text">
-            <text class="task-title">观看广告</text>
-            <text class="task-reward">获得 1 助农值</text>
+        <view class="overview-grid">
+          <view class="overview-mini">
+            <text class="overview-value small">{{ inventoryCount }}</text>
+            <text class="overview-label">虚拟作物</text>
+            <text class="overview-desc">可兑换农产品</text>
+          </view>
+          <view class="overview-mini">
+            <text class="overview-value small">{{ mineSummary }}</text>
+            <text class="overview-label">矿产</text>
+            <text class="overview-desc">可兑换金银</text>
           </view>
         </view>
-        <view class="task-btn">
-          <text>立即开始</text>
-        </view>
       </view>
-      <view class="frequency-info">
-        <text>频率限制：1分钟3条 · 1小时30条 · 1天200条</text>
-      </view>
-    </view>
 
-    <!-- 任务分类 -->
-    <view class="task-category-section">
-      <view class="category-tabs">
-        <view
-          v-for="cat in categories"
-          :key="cat.id"
-          :class="['category-tab', { active: activeCategory === cat.id }]"
-          @click="activeCategory = cat.id"
-        >
-          <text class="cat-icon">{{ cat.icon }}</text>
-          <text class="cat-name">{{ cat.name }}</text>
+      <view class="progress-card">
+        <view class="progress-text-row">
+          <text>今日任务进度</text>
+          <text>已完成 {{ completedTaskCount }}/{{ tasks.length }} 个任务</text>
+        </view>
+        <view class="progress-track">
+          <view class="aid-progress-fill" :style="{ width: taskProgress + '%' }"></view>
         </view>
       </view>
 
-      <scroll-view class="task-list" scroll-y>
+      <view class="aid-grid">
         <view
-          v-for="task in filteredTasks"
-          :key="task.id"
-          :class="['task-item', { completed: task.completed }]"
-          @click="handleTaskClick(task)"
+          v-for="feature in aidFeatures"
+          :key="feature.id"
+          class="aid-feature-card"
+          @tap="handleFeatureTap(feature.id)"
         >
-          <view class="task-left">
-            <view :class="['task-icon-wrap', task.completed ? 'done' : 'pending']">
-              <text>{{ task.completed ? '✅' : '📝' }}</text>
-            </view>
-            <view class="task-content">
-              <text class="task-title">{{ task.title }}</text>
-              <text class="task-desc">{{ task.desc }}</text>
-              <text class="task-reward">奖励：+{{ task.reward }}助农值</text>
+          <view class="feature-symbol" :class="feature.id">
+            <text>{{ feature.symbol }}</text>
+          </view>
+          <text class="feature-name">{{ feature.name }}</text>
+        </view>
+      </view>
+
+      <view class="quick-task-section">
+        <view class="section-header">
+          <text class="section-title">任务大厅</text>
+          <text class="section-desc">今日完成 {{ todayAdCount }} 次广告任务</text>
+        </view>
+        <view class="quick-task-card" @tap="startQuickTask">
+          <view class="task-info">
+            <view class="task-icon letter-icon">AD</view>
+            <view class="task-text">
+              <text class="task-title">观看激励广告</text>
+              <text class="task-reward">完成得 1 助农值，收益进入冻结期</text>
             </view>
           </view>
-          <view :class="['task-action', task.completed ? 'done' : '']">
-            <text>{{ task.completed ? '已完成' : '去完成' }}</text>
+          <view class="task-btn">
+            <text>去完成</text>
           </view>
         </view>
-        <view v-if="filteredTasks.length === 0" class="empty-state">
-          <text class="empty-state-icon">📋</text>
-          <text class="empty-state-text">暂无此类任务</text>
+        <view class="frequency-info">
+          <text>频率限制：1分钟3条 · 1小时30条 · 1天200条</text>
         </view>
-        <view class="list-bottom"></view>
-      </scroll-view>
-    </view>
+      </view>
 
-    <!-- 广告弹窗 -->
+      <view class="task-category-section">
+        <view class="category-tabs">
+          <view
+            v-for="cat in categories"
+            :key="cat.id"
+            :class="['category-tab', { active: activeCategory === cat.id }]"
+            @tap="activeCategory = cat.id"
+          >
+            <text class="cat-name">{{ cat.name }}</text>
+          </view>
+        </view>
+
+        <view class="task-list">
+          <view
+            v-for="task in filteredTasks"
+            :key="task.id"
+            :class="['task-item', { completed: task.completed }]"
+            @tap="handleTaskClick(task)"
+          >
+            <view class="task-left">
+              <view :class="['task-icon-wrap', task.completed ? 'done' : 'pending']">
+                <text>{{ task.completed ? '✓' : '•' }}</text>
+              </view>
+              <view class="task-content">
+                <text class="task-title">{{ task.title }}</text>
+                <text class="task-desc">{{ task.desc }}</text>
+                <text class="task-reward">奖励：+{{ task.reward }}助农值</text>
+              </view>
+            </view>
+            <view :class="['task-action', task.completed ? 'done' : '']">
+              <text>{{ task.completed ? '已完成' : '去完成' }}</text>
+            </view>
+          </view>
+          <view v-if="filteredTasks.length === 0" class="empty-state">
+            <text class="empty-state-text">暂无此类任务</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="bottom-space"></view>
+    </scroll-view>
+
     <view v-if="showAdModal" class="ad-modal">
       <view class="ad-content">
         <view class="ad-header">
@@ -107,7 +123,7 @@
         </view>
         <view class="ad-player">
           <view class="ad-placeholder">
-            <text class="ad-icon">📺</text>
+            <text class="ad-icon">AD</text>
             <text class="ad-text">广告播放中...</text>
           </view>
           <view class="ad-progress">
@@ -121,13 +137,11 @@
           <text>完成后获得：</text>
           <text class="reward-value">1 助农值</text>
         </view>
-        <view v-if="showSkipBtn" class="skip-btn" @click="skipAd">
+        <view v-if="showSkipBtn" class="skip-btn" @tap="skipAd">
           <text>跳过广告</text>
         </view>
       </view>
     </view>
-
-    <view class="bottom-space"></view>
   </view>
 </template>
 
@@ -147,10 +161,20 @@ export default {
       adTimer: null,
       progressTimer: null,
       skipTimer: null,
+      aidFeatures: [
+        { id: 'produce', name: '农产品兑换', symbol: '农' },
+        { id: 'metal', name: '金银兑换', symbol: '金' },
+        { id: 'daily', name: '每日任务', symbol: '日' },
+        { id: 'hall', name: '任务大厅', symbol: '任' },
+        { id: 'pay', name: '生活缴费', symbol: '缴' },
+        { id: 'freight', name: '运费抵扣', symbol: '抵' },
+        { id: 'box', name: '助农盲盒', symbol: '盒' },
+        { id: 'public', name: '助农公示', symbol: '示' }
+      ],
       categories: [
-        { id: 'daily', name: '日常任务', icon: '📅' },
-        { id: 'growth', name: '成长任务', icon: '🌱' },
-        { id: 'event', name: '活动任务', icon: '🎁' }
+        { id: 'daily', name: '日常任务' },
+        { id: 'growth', name: '成长任务' },
+        { id: 'event', name: '活动任务' }
       ],
       tasks: []
     }
@@ -162,6 +186,21 @@ export default {
     },
     frozenZhNongZhi() {
       return this.userData.frozenZhNongZhi || 0
+    },
+    inventoryCount() {
+      return (this.userData.inventory || []).reduce((sum, item) => sum + (item.count || item.amount || 0), 0)
+    },
+    mineSummary() {
+      const silver = this.userData.silver || 20
+      const goldMine = this.userData.goldMine || 5
+      return `${silver}银 ${goldMine}金`
+    },
+    completedTaskCount() {
+      return this.tasks.filter(task => task.completed).length
+    },
+    taskProgress() {
+      if (!this.tasks.length) return 0
+      return Math.round((this.completedTaskCount / this.tasks.length) * 100)
     },
     filteredTasks() {
       return this.tasks.filter(t => t.type === this.activeCategory)
@@ -239,6 +278,20 @@ export default {
       } else {
         uni.showToast({ title: '请前往对应页面完成', icon: 'none' })
       }
+    },
+
+    handleFeatureTap(id) {
+      if (id === 'pay') {
+        uni.navigateTo({ url: '/pages/pay/pay' })
+        return
+      }
+
+      if (id === 'daily' || id === 'hall') {
+        this.activeCategory = 'daily'
+        return
+      }
+
+      uni.showToast({ title: '功能正在打磨中', icon: 'none' })
     }
   }
 }
@@ -252,17 +305,163 @@ export default {
 }
 
 .task-header {
-  background: linear-gradient(135deg, #3f6839 0%, #5a8a5a 100%);
-  padding: 60rpx 30rpx 30rpx;
+  padding: calc(var(--status-bar-height, 44px) + 36rpx) 40rpx 28rpx;
   display: flex;
+  flex-direction: column;
+  background: #f9faf3;
+}
+
+.header-title {
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+.header-subtitle {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.aid-content {
+  height: calc(100vh - var(--status-bar-height, 44px) - 112rpx);
+  padding: 0 30rpx;
+  box-sizing: border-box;
+}
+
+.asset-overview-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.08);
+}
+
+.overview-row,
+.overview-grid,
+.progress-text-row,
+.aid-grid {
+  display: flex;
+}
+
+.overview-row {
   justify-content: space-between;
   align-items: center;
 }
 
-.header-title {
+.overview-row.primary {
+  padding-bottom: 26rpx;
+  border-bottom: 2rpx solid #f1f3ed;
+}
+
+.overview-grid {
+  gap: 20rpx;
+  margin-top: 24rpx;
+}
+
+.overview-mini {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-label {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.overview-desc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.overview-value {
+  font-size: 56rpx;
+  line-height: 68rpx;
+  font-weight: 800;
+  color: #4CAF50;
+}
+
+.overview-value.small {
   font-size: 36rpx;
-  font-weight: bold;
-  color: #fff;
+  line-height: 44rpx;
+}
+
+.progress-card {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.06);
+}
+
+.progress-text-row {
+  justify-content: space-between;
+  font-size: 24rpx;
+  color: #333333;
+}
+
+.progress-track {
+  height: 18rpx;
+  margin-top: 18rpx;
+  border-radius: 999rpx;
+  overflow: hidden;
+  background: #eef2ea;
+}
+
+.aid-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: #4CAF50;
+}
+
+.aid-grid {
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-top: 24rpx;
+}
+
+.aid-feature-card {
+  width: calc((100% - 20rpx) / 2);
+  min-height: 150rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.aid-feature-card:active,
+.quick-task-card:active,
+.task-item:active,
+.category-tab:active {
+  transform: scale(0.98);
+}
+
+.feature-symbol {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: rgba(76, 175, 80, 0.12);
+  color: #4CAF50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.feature-name {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
 }
 
 .ad-count {
@@ -325,7 +524,7 @@ export default {
 }
 
 .quick-task-section {
-  padding: 24rpx 30rpx;
+  padding: 28rpx 0 0;
 }
 
 .section-header {
@@ -338,7 +537,7 @@ export default {
 .section-title {
   font-size: 32rpx;
   font-weight: bold;
-  color: #1a1c18;
+  color: #333333;
 }
 
 .section-desc {
@@ -347,8 +546,8 @@ export default {
 }
 
 .quick-task-card {
-  background: linear-gradient(135deg, #f0f8f0 0%, #e0f0e0 100%);
-  border-radius: 20rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
   padding: 30rpx;
   display: flex;
   justify-content: space-between;
@@ -357,14 +556,26 @@ export default {
   &:active { transform: scale(0.98); }
 }
 
-.task-info { display: flex; align-items: center; }
-.task-icon { font-size: 52rpx; margin-right: 20rpx; }
+.task-info { display: flex; align-items: center; min-width: 0; }
+.task-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: rgba(76, 175, 80, 0.12);
+  color: #4CAF50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 800;
+  margin-right: 20rpx;
+}
 .task-text { display: flex; flex-direction: column; }
 .task-title { font-size: 28rpx; font-weight: bold; color: #333; margin-bottom: 8rpx; }
 .task-reward { font-size: 24rpx; color: #3f6839; }
 
 .task-btn {
-  background: linear-gradient(135deg, #3f6839 0%, #5a8a5a 100%);
+  background: #4CAF50;
   padding: 16rpx 32rpx;
   border-radius: 30rpx;
   text { font-size: 26rpx; font-weight: bold; color: #fff; }
@@ -377,7 +588,7 @@ export default {
 }
 
 .task-category-section {
-  padding: 0 30rpx;
+  padding: 28rpx 0 0;
 }
 
 .category-tabs {
@@ -389,7 +600,7 @@ export default {
 .category-tab {
   flex: 1;
   background: #fff;
-  border-radius: 40rpx;
+  border-radius: 999rpx;
   padding: 18rpx 16rpx;
   display: flex;
   flex-direction: column;
@@ -397,17 +608,15 @@ export default {
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.04);
   transition: all 0.2s;
   &.active {
-    background: linear-gradient(135deg, #3f6839 0%, #5a8a5a 100%);
+    background: #4CAF50;
     .cat-name { color: #fff; }
   }
-  &:active { transform: scale(0.95); }
 }
 
-.cat-icon { font-size: 32rpx; margin-bottom: 4rpx; }
 .cat-name { font-size: 22rpx; color: #666; }
 
 .task-list {
-  height: calc(100vh - 680rpx);
+  min-height: 260rpx;
 }
 
 .task-item {
@@ -427,7 +636,7 @@ export default {
 .task-icon-wrap {
   width: 64rpx;
   height: 64rpx;
-  border-radius: 50%;
+  border-radius: 18rpx;
   display: flex;
   align-items: center;
   justify-content: center;

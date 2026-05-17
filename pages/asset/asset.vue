@@ -1,107 +1,70 @@
 <template>
   <view class="asset-container page-fade-in">
-    <!-- 顶部导航栏 -->
     <view class="asset-header">
-      <text class="header-title">💰 我的资产</text>
+      <text class="header-title">社区物业</text>
+      <text class="header-subtitle">缴费、报修、公告和邻里服务</text>
     </view>
 
     <scroll-view class="asset-content" scroll-y refresher-enabled @refresherrefresh="onRefresh" :refresher-triggered="refreshing">
-      <!-- 助农值卡片 -->
-      <view class="zhnongzhi-card">
-        <view class="zhnongzhi-main">
-          <view class="icon-wrapper">
-            <text class="zhnongzhi-icon">💎</text>
-          </view>
-          <view class="zhnongzhi-info">
-            <text class="zhnongzhi-value">{{ animatedZhNongZhi }}</text>
-            <text class="zhnongzhi-label">可用助农值</text>
-          </view>
+      <view class="property-card">
+        <view class="property-row">
+          <text class="property-label">当前绑定小区</text>
+          <text class="property-value">春和花园</text>
         </view>
-        <view class="zhnongzhi-footer">
-          <text class="exchange-rate">120助农值 = 1元</text>
-          <view class="exchange-btn" @click="goToPay">
-            <text>立即兑换</text>
-          </view>
+        <view class="property-row">
+          <text class="property-label">物业费余额</text>
+          <text class="property-value">126.5元</text>
+        </view>
+        <view class="property-row">
+          <text class="property-label">本月待缴</text>
+          <text class="property-value green">0元</text>
         </view>
       </view>
 
-      <!-- 冻结助农值 -->
-      <view class="frozen-section card">
+      <view class="property-grid">
+        <view
+          v-for="service in propertyServices"
+          :key="service.id"
+          class="property-service"
+          @tap="handleServiceTap(service)"
+        >
+          <view class="service-symbol">
+            <text>{{ service.symbol }}</text>
+          </view>
+          <text class="service-name">{{ service.name }}</text>
+        </view>
+      </view>
+
+      <view class="notice-section card">
         <view class="section-header">
-          <text class="section-title">❄️ 冻结中的助农值</text>
-          <text class="frozen-total">共 {{ frozenTotal }} 助农值</text>
+          <text class="section-title">最新公告</text>
         </view>
-        <view v-if="frozenDetails.length > 0" class="frozen-list">
-          <view v-for="(item, index) in frozenDetails" :key="index" class="frozen-item">
-            <view class="frozen-info">
-              <text class="frozen-amount">+{{ item.amount }}</text>
-              <text class="frozen-source">{{ getSourceName(item.source) }} · {{ getPlatformName(item.platform) }}</text>
-            </view>
-            <view class="frozen-time">
-              <text>{{ getDaysLeft(item.expiresAt) }}天后解冻</text>
-            </view>
+        <view
+          v-for="notice in notices"
+          :key="notice.id"
+          class="notice-item"
+        >
+          <view>
+            <text class="notice-title">{{ notice.title }}</text>
+            <text class="notice-time">{{ notice.time }}</text>
           </view>
-        </view>
-        <view v-else class="empty-state">
-          <text class="empty-state-icon">🎁</text>
-          <text class="empty-state-text">暂无冻结的助农值</text>
+          <text class="notice-arrow">›</text>
         </view>
       </view>
 
-      <!-- 金币 -->
-      <view class="gold-card">
-        <view class="gold-icon-wrapper">
-          <text class="gold-icon">🪙</text>
-        </view>
-        <view class="gold-info">
-          <text class="gold-value">{{ userData.gold || 0 }}</text>
-          <text class="gold-label">金币</text>
-        </view>
-        <text class="gold-desc">农场游戏中获得</text>
-      </view>
-
-      <!-- 仓库 -->
-      <view class="inventory-section card">
+      <view class="assist-card">
         <view class="section-header">
-          <text class="section-title">📦 我的仓库</text>
-          <text class="inventory-count">共 {{ inventoryCount }} 件物品</text>
+          <text class="section-title">助农物业联动</text>
+          <text class="assist-tag">可抵扣</text>
         </view>
-        <view v-if="userData.inventory && userData.inventory.length > 0" class="inventory-grid">
-          <view v-for="item in userData.inventory.slice(0, 12)" :key="item.id" class="inventory-item">
-            <view class="item-icon-wrapper">
-              <text class="item-icon">{{ item.icon }}</text>
-            </view>
-            <text class="item-name">{{ item.name }}</text>
-            <text class="item-amount">x{{ item.count }}</text>
+        <view class="assist-row">
+          <view>
+            <text class="assist-title">可用助农值 {{ userData.zhNongZhi || 0 }}</text>
+            <text class="assist-desc">可用于生活缴费和运费抵扣，120助农值 = 1元</text>
           </view>
-        </view>
-        <view v-else class="empty-state">
-          <text class="empty-state-icon">📦</text>
-          <text class="empty-state-text">仓库空空如也</text>
-          <text class="empty-state-hint">去农场收获吧！</text>
-        </view>
-      </view>
-
-      <!-- 收支记录 -->
-      <view class="record-section card">
-        <view class="section-header">
-          <text class="section-title">📊 收支记录</text>
-        </view>
-        <view v-if="recentRecords.length > 0" class="record-list">
-          <view v-for="(record, index) in recentRecords" :key="index" class="record-item">
-            <view class="record-icon-wrapper">
-              <text>{{ record.icon }}</text>
-            </view>
-            <view class="record-info">
-              <text class="record-title">{{ record.title }}</text>
-              <text class="record-time">{{ record.time }}</text>
-            </view>
-            <text :class="['record-amount', record.type]">{{ record.amount }}</text>
+          <view class="assist-btn" @tap="goToPay">
+            <text>去缴费</text>
           </view>
-        </view>
-        <view v-else class="empty-state">
-          <text class="empty-state-icon">📊</text>
-          <text class="empty-state-text">暂无收支记录</text>
         </view>
       </view>
 
@@ -121,12 +84,27 @@ export default {
       inventoryCount: 0,
       animatedZhNongZhi: 0,
       refreshing: false,
+      propertyServices: [
+        { id: 'propertyFee', name: '物业费缴纳', symbol: '物' },
+        { id: 'utilities', name: '水电费缴纳', symbol: '水' },
+        { id: 'repair', name: '报修申请', symbol: '修' },
+        { id: 'express', name: '快递代收', symbol: '快' },
+        { id: 'notice', name: '社区公告', symbol: '告' },
+        { id: 'neighbor', name: '邻里互助', symbol: '邻' },
+        { id: 'group', name: '助农团购', symbol: '团' },
+        { id: 'points', name: '物业积分', symbol: '分' }
+      ],
+      notices: [
+        { id: 1, title: '本周六小区公共区域绿化养护', time: '今天 09:30' },
+        { id: 2, title: '春季助农团购提货点开放通知', time: '昨天 18:20' },
+        { id: 3, title: '地下车库照明检修安排', time: '05-15 14:00' }
+      ],
       recentRecords: [
-        { id: 1, icon: '📺', title: '观看广告获得', time: '10分钟前', amount: '+1', type: 'income' },
-        { id: 2, icon: '🌾', title: '农场收获', time: '30分钟前', amount: '+5', type: 'income' },
-        { id: 3, icon: '💎', title: '助农值解冻', time: '1小时前', amount: '+10', type: 'income' },
-        { id: 4, icon: '⚡', title: '电费兑换', time: '2小时前', amount: '-120', type: 'expense' },
-        { id: 5, icon: '📺', title: '观看广告获得', time: '3小时前', amount: '+1', type: 'income' }
+        { id: 1, icon: 'AD', title: '观看广告获得', time: '10分钟前', amount: '+1', type: 'income' },
+        { id: 2, icon: '农', title: '农场收获', time: '30分钟前', amount: '+5', type: 'income' },
+        { id: 3, icon: '值', title: '助农值解冻', time: '1小时前', amount: '+10', type: 'income' },
+        { id: 4, icon: '电', title: '电费兑换', time: '2小时前', amount: '-120', type: 'expense' },
+        { id: 5, icon: 'AD', title: '观看广告获得', time: '3小时前', amount: '+1', type: 'income' }
       ]
     }
   },
@@ -171,7 +149,7 @@ export default {
         const eased = 1 - Math.pow(1 - progress, 3)
         this.animatedZhNongZhi = Math.round(start + diff * eased)
         if (progress < 1) {
-          requestAnimationFrame(step)
+          setTimeout(step, 16)
         }
       }
       step()
@@ -195,6 +173,15 @@ export default {
 
     goToPay() {
       uni.navigateTo({ url: '/pages/pay/pay' })
+    },
+
+    handleServiceTap(service) {
+      if (service.id === 'utilities' || service.id === 'propertyFee') {
+        uni.navigateTo({ url: '/pages/pay/pay' })
+        return
+      }
+
+      uni.showToast({ title: `${service.name}正在打磨中`, icon: 'none' })
     }
   }
 }
@@ -208,28 +195,198 @@ export default {
 }
 
 .asset-header {
-  background: linear-gradient(135deg, #3f6839 0%, #5a8a5a 100%);
-  padding: 60rpx 30rpx 30rpx;
+  padding: calc(var(--status-bar-height, 44px) + 36rpx) 40rpx 28rpx;
+  background: #f9faf3;
+  display: flex;
+  flex-direction: column;
 }
 
 .header-title {
-  font-size: 36rpx;
-  color: #fff;
+  font-size: 44rpx;
+  color: #333333;
   font-weight: bold;
+}
+
+.header-subtitle {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #999999;
 }
 
 .asset-content {
   padding: 0 30rpx;
-  margin-top: -20rpx;
-  height: calc(100vh - 100rpx);
+  height: calc(100vh - var(--status-bar-height, 44px) - 112rpx);
+  box-sizing: border-box;
 }
 
 .card {
   background: #fff;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   padding: 24rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 15rpx rgba(0, 0, 0, 0.04);
+  margin-bottom: 24rpx;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.06);
+}
+
+.property-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.08);
+}
+
+.property-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+}
+
+.property-row:not(:last-child) {
+  border-bottom: 2rpx solid #f1f3ed;
+}
+
+.property-label {
+  font-size: 26rpx;
+  color: #999999;
+}
+
+.property-value {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333333;
+}
+
+.property-value.green {
+  color: #4CAF50;
+}
+
+.property-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin: 24rpx 0;
+}
+
+.property-service {
+  width: calc((100% - 20rpx) / 2);
+  min-height: 150rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.06);
+}
+
+.property-service:active,
+.assist-btn:active {
+  transform: scale(0.98);
+}
+
+.service-symbol {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: rgba(76, 175, 80, 0.12);
+  color: #4CAF50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.service-name {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.notice-item {
+  padding: 22rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notice-item:not(:last-child) {
+  border-bottom: 2rpx solid #f1f3ed;
+}
+
+.notice-title,
+.notice-time {
+  display: block;
+}
+
+.notice-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.notice-time {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.notice-arrow {
+  font-size: 42rpx;
+  color: #c2c9bc;
+}
+
+.assist-card {
+  margin-bottom: 24rpx;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.08);
+}
+
+.assist-tag {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(76, 175, 80, 0.12);
+  color: #4CAF50;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.assist-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.assist-title,
+.assist-desc {
+  display: block;
+}
+
+.assist-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #333333;
+}
+
+.assist-desc {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #999999;
+  line-height: 34rpx;
+}
+
+.assist-btn {
+  flex: 0 0 auto;
+  padding: 16rpx 28rpx;
+  border-radius: 999rpx;
+  background: #4CAF50;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
 /* 助农值卡片 */

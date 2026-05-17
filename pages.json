@@ -93,20 +93,20 @@
 				"selectedIconPath": "static/tabs/home-active.png"
 			},
 			{
+				"pagePath": "pages/task/task",
+				"text": "助农",
+				"iconPath": "static/tabs/task.png",
+				"selectedIconPath": "static/tabs/task-active.png"
+			},
+			{
 				"pagePath": "pages/farm/farm",
 				"text": "农场",
 				"iconPath": "static/tabs/farm.png",
 				"selectedIconPath": "static/tabs/farm-active.png"
 			},
 			{
-				"pagePath": "pages/task/task",
-				"text": "任务",
-				"iconPath": "static/tabs/task.png",
-				"selectedIconPath": "static/tabs/task-active.png"
-			},
-			{
 				"pagePath": "pages/asset/asset",
-				"text": "资产",
+				"text": "物业",
 				"iconPath": "static/tabs/asset.png",
 				"selectedIconPath": "static/tabs/asset-active.png"
 			},

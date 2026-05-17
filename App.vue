@@ -24,7 +24,7 @@ export default {
           zhNongZhi: 0,
           frozenZhNongZhi: 0,
           frozenDetails: [],
-          gold: 0,
+          gold: 300,
           level: 1,
           exp: 0,
           inventory: [],

@@ -587,11 +587,27 @@ export default {
       const userData = getUserData()
       this.playerLevel = userData.level || 1
       this.playerExp = userData.exp || 0
-      this.goldCount = userData.gold || 0
+      this.goldCount = this.resolveStartingGold(userData)
       this.diamondCount = userData.diamond || 100
       this.inventory = userData.inventory || []
       this.farmPlots = this.normalizePlots(userData.farmLand)
       this.refreshDerivedState()
+    },
+
+    resolveStartingGold(userData) {
+      const hasFarmProgress = (
+        (Array.isArray(userData.farmLand) && userData.farmLand.some(plot => plot && plot.crop)) ||
+        (Array.isArray(userData.inventory) && userData.inventory.length > 0) ||
+        (userData.harvestCount || 0) > 0 ||
+        (userData.exp || 0) > 0 ||
+        (userData.level || 1) > 1
+      )
+
+      if (!hasFarmProgress && !userData.gold) {
+        return 300
+      }
+
+      return userData.gold || 0
     },
 
     serializePlots() {
@@ -998,7 +1014,7 @@ export default {
 
       let rewardText = `获得 ${yieldCount} 个${seed.name}`
       if (withAd) {
-        addZhNongZhi(this.harvestBonusZhNong, 'farm')
+        addZhNongZhi(this.harvestBonusZhNong, 'task', 'youliang')
         rewardText += `，并增加 ${this.harvestBonusZhNong} 助农值`
       }
 
@@ -2417,5 +2433,206 @@ $warning: #ffcf6f;
 @keyframes warningPulse {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2rpx); }
+}
+
+/* 按设计稿收敛为清爽的 2.5D 农场主界面 */
+.farm-page {
+  background: #f9faf3;
+}
+
+.farm-topbar {
+  padding: calc(var(--status-bar-height, 44px) + 20rpx) 30rpx 18rpx;
+  background: #f9faf3;
+  box-shadow: none;
+}
+
+.farm-tab {
+  background: #ffffff;
+  color: #999999;
+  border: 2rpx solid #eef2ea;
+  box-shadow: 0 6rpx 18rpx rgba(63, 104, 57, 0.04);
+}
+
+.farm-tab.active {
+  background: #4CAF50;
+  color: #ffffff;
+  box-shadow: 0 8rpx 22rpx rgba(76, 175, 80, 0.2);
+}
+
+.farm-status-card {
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.08);
+}
+
+.status-title {
+  color: #333333;
+}
+
+.status-subtitle,
+.field-subtitle,
+.exp-hint,
+.modal-subtitle {
+  color: #999999;
+}
+
+.status-bag-btn {
+  background: rgba(76, 175, 80, 0.12);
+  color: #4CAF50;
+  box-shadow: none;
+}
+
+.meta-pill,
+.resource-card,
+.exp-panel {
+  background: #f6f8f1 !important;
+}
+
+.meta-value,
+.resource-value,
+.exp-title,
+.exp-value,
+.field-title,
+.toolbar-title,
+.modal-title,
+.harvest-title {
+  color: #333333;
+}
+
+.meta-label,
+.resource-name,
+.field-stat-label,
+.summary-label,
+.storage-summary-label {
+  color: #999999;
+}
+
+.exp-fill,
+.crop-progress-fill,
+.toolbar-current,
+.harvest-btn.ad,
+.shop-balance {
+  background: #4CAF50;
+}
+
+.scene-sky,
+.scene-hills,
+.scene-yard {
+  display: none;
+}
+
+.farm-scene {
+  padding: 24rpx 0 0;
+  background: linear-gradient(180deg, #f9faf3 0%, #edf6e8 100%);
+}
+
+.field-board {
+  margin: 0 24rpx;
+  padding: 26rpx 18rpx 22rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 8rpx 28rpx rgba(63, 104, 57, 0.08);
+}
+
+.field-stat-item,
+.summary-card,
+.storage-summary-item {
+  background: #f6f8f1;
+}
+
+.plot-row {
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.plot-row.row-0,
+.plot-row.row-1,
+.plot-row.row-2,
+.plot-row.row-4,
+.plot-row.row-5 {
+  transform: none;
+}
+
+.plot-cell {
+  width: 154rpx;
+  height: 118rpx;
+  border-radius: 24rpx;
+}
+
+.plot-base {
+  inset: 8rpx 6rpx 16rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(145deg, #d5a061 0%, #b97839 54%, #8d572c 100%);
+}
+
+.plot-lock-mask {
+  inset: 8rpx 6rpx 16rpx;
+  border-radius: 24rpx;
+  background: rgba(153, 153, 153, 0.74);
+}
+
+.plot-content {
+  inset: 8rpx 6rpx 16rpx;
+  border-radius: 24rpx;
+}
+
+.scene-entrances {
+  margin: 24rpx;
+  display: flex;
+  gap: 16rpx;
+}
+
+.entrance-sign {
+  flex: 1;
+  margin: 0;
+  min-height: 128rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, #c59a5a 0%, #8a5c2e 100%);
+}
+
+.farm-summary {
+  margin: 0 24rpx;
+}
+
+.farm-toolbar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 18rpx);
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 0;
+  box-shadow: 0 -8rpx 30rpx rgba(63, 104, 57, 0.12);
+}
+
+.tool-btn {
+  min-height: 96rpx;
+  border-radius: 18rpx;
+}
+
+.tool-btn.active {
+  background: rgba(76, 175, 80, 0.12);
+}
+
+.tool-btn.active .tool-icon-wrap {
+  background: #4CAF50;
+  color: #ffffff;
+}
+
+.tool-btn.active .tool-label,
+.toolbar-current {
+  color: #4CAF50;
+}
+
+.tool-icon-wrap {
+  background: #f6f8f1;
+  color: #4CAF50;
+}
+
+.bottom-padding {
+  height: 260rpx;
 }
 </style>
